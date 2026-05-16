@@ -1,0 +1,2374 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>G3P2 Resource Extractor v1.0.0</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f1e7;
+      --panel: #fffdf8;
+      --ink: #1f2933;
+      --muted: #667085;
+      --line: #d9d2c2;
+      --accent: #007c78;
+      --accent-soft: #e4f5f2;
+      --danger: #b42318;
+      --shadow: 0 18px 45px rgba(42, 38, 29, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0)),
+        radial-gradient(circle at top left, rgba(0, 124, 120, 0.12), transparent 34rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .file-input {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      border: 2px dashed var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fffaf0;
+      color: var(--ink);
+    }
+
+    input[type="file"].initial-pulse {
+      animation: filePickPulse 3.2s ease-in-out 1;
+    }
+
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 0 18px 18px;
+    }
+
+    .hint,
+    .encoding-options {
+      padding: 0 18px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .encoding-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    label.option {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 7px;
+      padding: 0 18px;
+      background: var(--accent);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    button.action-pulse:not(:disabled) {
+      animation: runButtonPulse 2s ease-in-out 1;
+    }
+
+    @keyframes filePickPulse {
+      0%,
+      100% {
+        border-width: 2px;
+        border-color: var(--line);
+        box-shadow: none;
+      }
+
+      18%,
+      58% {
+        border-width: 2px;
+        border-color: #16a34a;
+        background: #f0fdf4;
+        box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.14), 0 0 20px rgba(22, 163, 74, 0.28);
+      }
+
+      38%,
+      78% {
+        border-width: 2px;
+        border-color: #22c55e;
+        background: #ecfdf5;
+        box-shadow: 0 0 0 7px rgba(34, 197, 94, 0.2), 0 0 26px rgba(34, 197, 94, 0.34);
+      }
+    }
+
+    @keyframes runButtonPulse {
+      0%,
+      100% {
+        box-shadow: none;
+        filter: none;
+      }
+
+      20%,
+      60% {
+        background: #16a34a;
+        box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.18), 0 0 22px rgba(22, 163, 74, 0.34);
+        filter: brightness(1.06);
+      }
+
+      40%,
+      80% {
+        background: #22c55e;
+        box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.22), 0 0 28px rgba(34, 197, 94, 0.42);
+        filter: brightness(1.12);
+      }
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(255, 253, 248, 0.78);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    progress {
+      width: 100%;
+      height: 14px;
+      accent-color: var(--accent);
+    }
+
+    .status {
+      display: grid;
+      gap: 10px;
+      padding: 18px;
+    }
+
+    .log {
+      height: 280px;
+      overflow: auto;
+      border-top: 1px solid var(--line);
+      padding: 14px 18px;
+      background: #1f2933;
+      color: #e5e7eb;
+      font: 12px/1.55 Consolas, "Courier New", monospace;
+      white-space: pre-wrap;
+    }
+
+    .warn {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    @media (max-width: 760px) {
+      header,
+      .controls {
+        grid-template-columns: 1fr;
+        display: grid;
+        align-items: stretch;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>창세기전3 파트2 리소스 추출기 v1.0.0</h1>
+        <p>게임 폴더를 선택하세요.</p>
+      </div>
+      <button id="runButton" type="button" disabled>추출 ZIP 만들기</button>
+    </header>
+
+    <section class="panel">
+      <div class="controls">
+        <label class="file-input">
+          <strong>게임 폴더 선택</strong>
+          <input id="fileInput" class="initial-pulse" type="file" webkitdirectory directory multiple>
+        </label>
+        <div style="display: none;">
+          <strong id="fileSummary">파일 미선택</strong>
+          <p></p>
+        </div>
+      </div>
+      <div class="checks">
+        <label class="option"><input id="extractBgr" type="checkbox" checked> 배경 추출 (PNG)</label>
+        <label class="option"><input id="extractObs" type="checkbox" checked> 스프라이트 추출 (PNG)</label>
+        <label class="option"><input id="extractText" type="checkbox" checked> 텍스트 추출 (CSV)</label>
+        <label class="option"><input id="extractSound" type="checkbox" checked> 사운드 추출 (WAV, BIK)</label>
+        <label class="option"><input id="extractVideo" type="checkbox" checked> 동영상 추출 (BIK)</label>
+        <label class="option"><input id="extractChrMap" type="checkbox" checked> 캐릭터 리소스 매핑정보 추출 (CSV)</label>
+      </div>
+      <div class="hint">bik 파일은 동영상 플레이어로 열 수 있습니다.</div>
+      <div class="encoding-options" role="radiogroup" aria-label="CSV 인코딩">
+        <span>CSV 인코딩</span>
+        <label class="option"><input type="radio" name="csvEncoding" value="euc-kr" checked> EUC-KR</label>
+        <label class="option"><input type="radio" name="csvEncoding" value="utf-8"> UTF-8</label>
+        <label class="option"><input type="radio" name="csvEncoding" value="utf-8-bom"> UTF-8(BOM)</label>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><strong id="bgrCount">0</strong><span>배경 파일</span></div>
+      <div class="stat"><strong id="obsCount">0</strong><span>스프라이트 파일</span></div>
+      <div class="stat"><strong id="textCount">0</strong><span>텍스트 파일</span></div>
+      <div class="stat"><strong id="soundCount">0</strong><span>사운드 파일</span></div>
+      <div class="stat"><strong id="videoCount">0</strong><span>동영상 파일</span></div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><strong id="bgrPngCount">0</strong><span>배경 PNG 파일</span></div>
+      <div class="stat"><strong id="obsPngCount">0</strong><span>스프라이트 PNG 파일</span></div>
+      <div class="stat"><strong id="textCsvCount">0</strong><span>텍스트 CSV 파일</span></div>
+      <div class="stat"><strong id="soundOutputCount">0</strong><span>사운드 파일</span></div>
+      <div class="stat"><strong id="videoOutputCount">0</strong><span>동영상 파일</span></div>
+    </section>
+
+    <section class="panel status">
+      <progress id="progress" value="0" max="1"></progress>
+      <div id="statusText">폴더를 선택해 주세요.</div>
+    </section>
+    <section id="log" class="log" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const runButton = document.getElementById("runButton");
+    const fileSummary = document.getElementById("fileSummary");
+    const progress = document.getElementById("progress");
+    const statusText = document.getElementById("statusText");
+    const logElement = document.getElementById("log");
+    const countElements = {
+      bgr: document.getElementById("bgrCount"),
+      obs: document.getElementById("obsCount"),
+      text: document.getElementById("textCount"),
+      sound: document.getElementById("soundCount"),
+      video: document.getElementById("videoCount"),
+      bgrPng: document.getElementById("bgrPngCount"),
+      obsPng: document.getElementById("obsPngCount"),
+      textCsv: document.getElementById("textCsvCount"),
+      soundOutput: document.getElementById("soundOutputCount"),
+      videoOutput: document.getElementById("videoOutputCount"),
+    };
+
+    const textEncoder = new TextEncoder();
+    let cp949EncodeMap = null;
+    let activeCsvEncoding = "euc-kr";
+    const cp949Decoder = (() => {
+      for (const encoding of ["windows-949", "euc-kr"]) {
+        try {
+          return new TextDecoder(encoding);
+        } catch {
+          // Try the next browser label for Korean legacy text.
+        }
+      }
+      return new TextDecoder();
+    })();
+    const OBS_PITCH = 0x280;
+    const TEXT_EXTENSIONS = new Set([".tlc", ".tlb", ".tlf", ".dat", ".att", ".dmg", ".nch", ".nsc"]);
+    const TEXT_DIRS = new Set(["dat", "eps", "netdat", "tlk"]);
+    const SOUND_EXTENSIONS = new Set([".bgm", ".snd"]);
+    const SOUND_DIRS = new Set(["bgm", "snd"]);
+    const VIDEO_EXTENSIONS = new Set([".mov"]);
+    const VIDEO_DIRS = new Set(["mov"]);
+    const TXR_GROUP_LABELS = {
+      0x1080: "mercenary_guild_names",
+      0x1124: "arena_or_creature_class_names",
+      0x1498: "star_system_names",
+      0x156c: "planet_names",
+      0x2028: "area_names",
+      0x2cf8: "style_family_names",
+      0x2e24: "style_names",
+      0x31bc: "generic_character_names",
+      0x3290: "monster_names",
+      0x33b4: "item_descriptions",
+      0x3744: "job_names",
+      0x37e4: "unit_or_corps_class_names",
+      0x3870: "ui_labels",
+      0x3cb8: "stat_labels",
+      0x4600: "episode_location_names",
+      0x46e4: "moses_menu_descriptions",
+      0x4ff8: "object_names",
+      0x5b74: "mercenary_guild_descriptions",
+      0x5c14: "network_enemy_names",
+      0x5f20: "ability_names",
+      0x5f78: "item_names",
+      0x750c: "character_names",
+      0xa4c4: "system_descriptions",
+      0xa568: "ability_descriptions",
+      0xb070: "battle_objective_text",
+      0xb128: "battlefield_names",
+      0xb1e4: "planet_descriptions",
+      0xb2b8: "area_descriptions",
+      0xb390: "style_descriptions",
+      0xb5fc: "battle_command_descriptions",
+      0xb6dc: "network_messages",
+      0xba50: "event_type_names",
+      0xbcdc: "episode4_location_names",
+      0xbdb8: "episode5_location_names",
+      0xbe94: "episode6_location_names",
+      0xbf70: "episode7_location_names",
+      0xdaa0: "status_descriptions",
+      0xf534: "episode8_location_names",
+      0xf610: "episode9_location_names",
+      0xf6ec: "episode10_location_names",
+      0xf974: "episode11_location_names",
+      0xfa50: "episode12_location_names",
+      0xfb24: "chapter_or_title_names",
+      0xfbf8: "battlefield_names_extra",
+      0xfcf0: "ability_descriptions_extra",
+      0xfdcc: "special_character_names",
+    };
+    const NAME_TABLE_GROUPS = {
+      character_names: new Set([0x750c, 0x31bc, 0x3290, 0x5c14, 0xfdcc]),
+      job_class_names: new Set([0x1124, 0x3744, 0x37e4]),
+      item_names: new Set([0x5f78]),
+      item_descriptions: new Set([0x33b4]),
+      mercenary_guild_names: new Set([0x1080]),
+      mercenary_guild_descriptions: new Set([0x5b74]),
+      ability_names: new Set([0x5f20]),
+      style_names: new Set([0x2cf8, 0x2e24]),
+      location_names: new Set([0x1498, 0x156c, 0x2028, 0x4600, 0xb128, 0xbcdc, 0xbdb8, 0xbe94, 0xbf70, 0xf534, 0xf610, 0xf6ec, 0xf974, 0xfa50, 0xfbf8]),
+    };
+    const state = {
+      files: [],
+      groups: { bgr: [], obs: [], chr: [], text: [], txr: [], sound: [], video: [], idx: [], paksByDir: new Map() },
+      running: false,
+    };
+
+    fileInput.addEventListener("change", () => {
+      state.files = Array.from(fileInput.files || []);
+      state.groups = groupFiles(state.files);
+      updateSelectionUi();
+      if (state.files.length) {
+        pulseRunButton();
+      }
+    });
+
+    runButton.addEventListener("click", () => {
+      if (!state.running) {
+        runExtraction().catch((error) => {
+          state.running = false;
+          runButton.disabled = state.files.length === 0;
+          fileInput.disabled = false;
+          setStatus(`실패: ${error.message}`, true);
+          log(`ERROR ${error.stack || error.message}`);
+        });
+      }
+    });
+
+    function updateSelectionUi() {
+      const total = state.files.length;
+      const pakCount = Array.from(state.groups.paksByDir.values()).reduce((sum, map) => sum + map.size, 0);
+      fileSummary.textContent = total ? `${total.toLocaleString()}개 파일 선택됨` : "파일 미선택";
+      countElements.bgr.textContent = state.groups.bgr.length;
+      countElements.obs.textContent = state.groups.obs.length;
+      countElements.text.textContent = state.groups.text.length + state.groups.txr.length;
+      countElements.sound.textContent = state.groups.sound.length;
+      countElements.video.textContent = state.groups.video.length;
+      resetOutputCounts();
+      runButton.disabled = total === 0;
+      setStatus(total ? `추출할 준비가 되었습니다. '추출 ZIP 만들기' 버튼을 눌러주세요.` : "폴더를 선택해 주세요.");
+      logElement.textContent = "";
+    }
+
+    function pulseRunButton() {
+      runButton.classList.remove("action-pulse");
+      void runButton.offsetWidth;
+      runButton.classList.add("action-pulse");
+      window.setTimeout(() => runButton.classList.remove("action-pulse"), 2000);
+    }
+
+    function groupFiles(files) {
+      const groups = { bgr: [], obs: [], chr: [], text: [], txr: [], sound: [], video: [], idx: [], paksByDir: new Map() };
+      for (const file of files) {
+        const path = normalizePath(file);
+        if (isIgnoredPath(path)) {
+          continue;
+        }
+        const lowerName = baseName(path).toLowerCase();
+        const lowerExt = extensionName(path);
+        if (hasSegment(path, "bgr") && lowerName.endsWith(".bgr")) {
+          groups.bgr.push(fileResource(file));
+        } else if (hasSegment(path, "obs") && lowerName.endsWith(".obs")) {
+          groups.obs.push(fileResource(file));
+        } else if (hasSegment(path, "chr") && lowerName.endsWith(".chr")) {
+          groups.chr.push(fileResource(file));
+        } else if (hasSegment(path, "txr") && lowerName === "txr.dat") {
+          groups.txr.push(fileResource(file));
+        } else if (TEXT_EXTENSIONS.has(lowerExt) && isTextResourcePath(path)) {
+          groups.text.push(fileResource(file));
+        } else if (SOUND_EXTENSIONS.has(lowerExt) && isSoundResourcePath(path)) {
+          groups.sound.push(fileResource(file));
+        } else if (VIDEO_EXTENSIONS.has(lowerExt) && isVideoResourcePath(path)) {
+          groups.video.push(fileResource(file));
+        } else if (lowerName.endsWith(".idx")) {
+          groups.idx.push(file);
+        } else if (lowerName.endsWith(".pak")) {
+          const dir = directoryName(path).toLowerCase();
+          if (!groups.paksByDir.has(dir)) {
+            groups.paksByDir.set(dir, new Map());
+          }
+          groups.paksByDir.get(dir).set(lowerName, file);
+        }
+      }
+      return groups;
+    }
+
+    async function runExtraction() {
+      state.running = true;
+      runButton.disabled = true;
+      fileInput.disabled = true;
+      progress.value = 0;
+      resetOutputCounts();
+      logElement.textContent = "";
+
+      setStatus("idx/pak 패키지 확인 중...");
+      const archived = await buildArchiveResources(state.groups);
+      const options = {
+        bgr: document.getElementById("extractBgr").checked,
+        obs: document.getElementById("extractObs").checked,
+        text: document.getElementById("extractText").checked,
+        sound: document.getElementById("extractSound").checked,
+        video: document.getElementById("extractVideo").checked,
+        chrMap: document.getElementById("extractChrMap").checked,
+        csvEncoding: selectedCsvEncoding(),
+      };
+      activeCsvEncoding = options.csvEncoding;
+      const selected = {
+        bgr: options.bgr ? mergeResources(archived.bgr, state.groups.bgr) : [],
+        obs: options.obs ? mergeResources(archived.obs, state.groups.obs) : [],
+        chr: options.chrMap ? mergeResources(archived.chr, state.groups.chr) : [],
+        text: options.text ? mergeResources(archived.text, state.groups.text) : [],
+        txr: options.text || options.chrMap ? mergeResources(archived.txr, state.groups.txr) : [],
+        sound: options.sound ? mergeResources(archived.sound, state.groups.sound) : [],
+        video: options.video ? mergeResources(archived.video, state.groups.video) : [],
+        obsLookup: mergeResources(archived.obs, state.groups.obs),
+      };
+      const totalWork = selected.bgr.length + selected.obs.length + selected.sound.length + selected.video.length;
+      if (totalWork === 0 && selected.text.length === 0 && selected.txr.length === 0 && selected.chr.length === 0) {
+        throw new Error("선택된 변환 대상이 없습니다.");
+      }
+      countElements.bgr.textContent = selected.bgr.length.toLocaleString();
+      countElements.obs.textContent = selected.obs.length.toLocaleString();
+      countElements.text.textContent = (selected.text.length + selected.txr.length).toLocaleString();
+      countElements.sound.textContent = selected.sound.length.toLocaleString();
+      countElements.video.textContent = selected.video.length.toLocaleString();
+      log(`대상 확정: 배경 ${selected.bgr.length.toLocaleString()}개, 스프라이트 ${selected.obs.length.toLocaleString()}개, 사운드 ${selected.sound.length.toLocaleString()}개, 동영상 ${selected.video.length.toLocaleString()}개, Text ${selected.text.length.toLocaleString()}개, TXR ${selected.txr.length.toLocaleString()}개, Chr ${selected.chr.length.toLocaleString()}개`);
+      log("OBS RLE pitch: 0x280");
+
+      const zip = new ZipWriter();
+      const manifests = {
+        bgr: [],
+        obs: [],
+      };
+      const stats = {
+        done: 0,
+        png: 0,
+        outputs: {
+          bgrPng: 0,
+          obsPng: 0,
+          textCsv: 0,
+          sound: 0,
+          video: 0,
+        },
+        statusCounts: new Map(),
+        failureSamples: [],
+        failureSampleKeys: new Set(),
+        obsFilesWithOutput: 0,
+        obsFilesWithoutOutput: 0,
+      };
+
+      let textSummary = { totalRows: 0, txrRows: 0, chrRows: 0 };
+      if (options.text || options.chrMap) {
+        setStatus("텍스트와 캐릭터 매핑 추출 중...");
+        textSummary = await processTextAndMappings(selected, zip, options, stats);
+        log(`텍스트 추출: rows=${textSummary.totalRows.toLocaleString()}, TXR=${textSummary.txrRows.toLocaleString()}, CHR map=${textSummary.chrRows.toLocaleString()}`);
+      }
+
+      if (selected.bgr.length) {
+        setStatus("표준 이미지 변환 중...");
+        await processStandardGroup("Bgr", "bgrPng", selected.bgr, zip, manifests.bgr, stats, totalWork);
+      }
+
+      if (selected.obs.length) {
+        setStatus("OBS 이미지 변환 중...");
+        for (const file of selected.obs) {
+          const result = await processObsFile(file, zip, manifests.obs, stats);
+          if (result.outputCount > 0) {
+            stats.obsFilesWithOutput += 1;
+          } else {
+            stats.obsFilesWithoutOutput += 1;
+          }
+          stats.done += 1;
+          updateProgress(stats, totalWork);
+          if ((stats.obsFilesWithOutput + stats.obsFilesWithoutOutput) % 50 === 0) {
+            logObsProgress(stats);
+          }
+          if (stats.done % 10 === 0) {
+            await pause();
+          }
+        }
+      }
+
+      let soundSummary = { files: 0, bytes: 0 };
+      if (selected.sound.length) {
+        setStatus("사운드 원본 추출 중...");
+        soundSummary = await processMediaResources("Sound", selected.sound, zip, stats, totalWork);
+        log(`사운드 추출: files=${soundSummary.files.toLocaleString()}, bytes=${soundSummary.bytes.toLocaleString()}`);
+      }
+
+      let videoSummary = { files: 0, bytes: 0 };
+      if (selected.video.length) {
+        setStatus("동영상 원본 추출 중...");
+        videoSummary = await processMediaResources("Video", selected.video, zip, stats, totalWork);
+        log(`동영상 추출: files=${videoSummary.files.toLocaleString()}, bytes=${videoSummary.bytes.toLocaleString()}`);
+      }
+
+      addManifest(zip, "Bgr/manifest_by_file.csv", manifests.bgr);
+      addManifest(zip, "Obs/manifest_by_file.csv", manifests.obs);
+      logObsProgress(stats);
+      logFailureSamples(stats);
+
+      setStatus("ZIP 생성 중...");
+      const blob = zip.toBlob();
+      downloadBlob(blob, `g3p2_resources_${dateStamp()}.zip`);
+      setStatus(`완료: PNG ${stats.png.toLocaleString()}개, 사운드 ${soundSummary.files.toLocaleString()}개, 동영상 ${videoSummary.files.toLocaleString()}개, 텍스트/매핑 ${textSummary.totalRows.toLocaleString()}행을 ZIP으로 만들었습니다.`);
+      state.running = false;
+      runButton.disabled = false;
+      fileInput.disabled = false;
+    }
+
+    async function buildArchiveResources(groups) {
+      const result = { bgr: [], obs: [], chr: [], text: [], txr: [], sound: [], video: [] };
+      const pakBytesCache = new Map();
+      for (const idxFile of groups.idx) {
+        const idxPath = normalizePath(idxFile);
+        const idxDir = directoryName(idxPath);
+        const pakMap = groups.paksByDir.get(idxDir.toLowerCase());
+        if (!pakMap) {
+          log(`idx 건너뜀: ${idxPath} / 같은 폴더의 pak 파일 없음`);
+          continue;
+        }
+
+        let records;
+        try {
+          records = parseIdxRecords(new Uint8Array(await idxFile.arrayBuffer()), idxPath);
+        } catch (error) {
+          log(`idx 파싱 실패: ${idxPath} / ${error.message}`);
+          continue;
+        }
+
+        let extracted = 0;
+        for (const record of records) {
+          const virtualPath = `${idxDir}/${record.fileName}`;
+          const bucket = bucketForPath(virtualPath);
+          if (!bucket || !result[bucket]) {
+            continue;
+          }
+
+          const pakFile = pakMap.get(record.pakName.toLowerCase());
+          if (!pakFile) {
+            log(`pak 누락: ${idxPath} -> ${record.pakName}`);
+            continue;
+          }
+
+          const pakPath = normalizePath(pakFile);
+          let pakBytes = pakBytesCache.get(pakPath);
+          if (!pakBytes) {
+            pakBytes = new Uint8Array(await pakFile.arrayBuffer());
+            pakBytesCache.set(pakPath, pakBytes);
+          }
+          if (record.start < 0 || record.end < record.start || record.end >= pakBytes.length) {
+            log(`pak 범위 오류: ${record.fileName} / ${record.start}..${record.end}`);
+            continue;
+          }
+
+          const bytes = pakBytes.slice(record.start, record.end + 1);
+          const resource = bytesResource(virtualPath, bytes, `pak:${baseName(idxPath)}:${record.pakName}`);
+          result[bucket].push(resource);
+          extracted += 1;
+        }
+        log(`pak 해제: ${idxPath} -> ${extracted.toLocaleString()}개 후보`);
+        await pause();
+      }
+      return result;
+    }
+
+    async function processStandardGroup(label, outputKey, files, zip, manifest, stats, totalWork) {
+      for (const file of files) {
+        const source = file.path;
+        const stemName = stem(baseName(source));
+        const output = `${label}/single_files/${stemName}_${stemName}.png`;
+        try {
+          const pngBytes = await standardImageToPng(file);
+          zip.addFile(output, pngBytes);
+          const size = await getPngSize(pngBytes);
+          manifest.push(row(source, output, size.width, size.height, "ok", ""));
+          stats.png += 1;
+          stats.outputs[outputKey] += 1;
+        } catch (error) {
+          manifest.push(row(source, "", "", "", "error", error.message));
+          log(`${label} 실패: ${source} / ${error.message}`);
+        }
+        stats.done += 1;
+        updateProgress(stats, totalWork);
+        if (stats.done % 20 === 0) {
+          await pause();
+        }
+      }
+    }
+
+    async function processMediaResources(outputRoot, files, zip, stats, totalWork) {
+      const manifestRows = [];
+      let outputCount = 0;
+      let totalBytes = 0;
+
+      for (const file of files) {
+        const source = file.path;
+        try {
+          const bytes = await resourceBytes(file);
+          const detected = detectMediaOutput(source, bytes);
+          const output = `${outputRoot}/${detected.group}/${stem(baseName(source))}.${detected.extension}`;
+          zip.addFile(output, bytes);
+          if (outputRoot === "Sound") {
+            stats.outputs.sound += 1;
+          } else if (outputRoot === "Video") {
+            stats.outputs.video += 1;
+          }
+          manifestRows.push({
+            source,
+            origin: file.origin || "",
+            output,
+            input_extension: extensionName(source),
+            output_extension: `.${detected.extension}`,
+            detected_format: detected.format,
+            size: bytes.length,
+            status: "ok",
+            notes: detected.notes,
+          });
+          outputCount += 1;
+          totalBytes += bytes.length;
+        } catch (error) {
+          manifestRows.push({
+            source,
+            origin: file.origin || "",
+            output: "",
+            input_extension: extensionName(source),
+            output_extension: "",
+            detected_format: "",
+            size: "",
+            status: "error",
+            notes: error.message,
+          });
+          log(`${outputRoot === "Sound" ? "사운드" : "동영상"} 실패: ${source} / ${error.message}`);
+        }
+
+        stats.done += 1;
+        updateProgress(stats, totalWork);
+        if (stats.done % 20 === 0) {
+          await pause();
+        }
+      }
+
+      addCsvFile(zip, `${outputRoot}/manifest.csv`, manifestRows, [
+        "source",
+        "origin",
+        "output",
+        "input_extension",
+        "output_extension",
+        "detected_format",
+        "size",
+        "status",
+        "notes",
+      ]);
+      return { files: outputCount, bytes: totalBytes };
+    }
+
+    function detectMediaOutput(path, bytes) {
+      const ext = extensionName(path);
+      const group = mediaGroupName(path);
+      if (startsAscii(bytes, "RIFF") && startsAscii(bytes, "WAVE", 8)) {
+        return {
+          group: "Snd",
+          extension: "wav",
+          format: "RIFF/WAVE",
+          notes: "원본 바이트 유지, .snd를 실제 WAV 확장자로 저장",
+        };
+      }
+      if (startsAscii(bytes, "BIKi")) {
+        return {
+          group,
+          extension: "bik",
+          format: "Bink",
+          notes: `원본 바이트 유지, ${ext || "unknown"}을 실제 Bink 확장자로 저장`,
+        };
+      }
+      if (ext === ".snd") {
+        return {
+          group: "Snd",
+          extension: "wav",
+          format: "unknown",
+          notes: "시그니처 미확인, Snd 리소스 규칙으로 WAV 확장자 저장",
+        };
+      }
+      if (ext === ".bgm" || ext === ".mov") {
+        return {
+          group,
+          extension: "bik",
+          format: "unknown",
+          notes: "시그니처 미확인, BGM/MOV 리소스 규칙으로 BIK 확장자 저장",
+        };
+      }
+      return {
+        group: group || "Other",
+        extension: ext ? ext.slice(1) : "bin",
+        format: "unknown",
+        notes: "지원 규칙 없음, 원래 확장자 유지",
+      };
+    }
+
+    async function processObsFile(file, zip, manifest, stats) {
+      const source = file.path;
+      const obsStem = stem(baseName(source));
+      let bytes;
+      let view;
+      try {
+        bytes = await resourceBytes(file);
+        view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      } catch (error) {
+        addManifestRow(manifest, stats, row(source, "", "", "", "read_error", error.message));
+        return { outputCount: 0 };
+      }
+
+      let structure;
+      try {
+        structure = parseObsStructure(view);
+      } catch (error) {
+        const directResult = await processDirectObsFile(source, obsStem, bytes, view, zip, manifest, stats, `structure_error: ${error.message}`);
+        if (directResult.outputCount > 0) {
+          return directResult;
+        }
+        addManifestRow(manifest, stats, row(source, "", "", "", "structure_error", error.message));
+        return { outputCount: 0 };
+      }
+
+      const outputs = [];
+      for (const subRef of structure.subentries) {
+        let subentry;
+        try {
+          subentry = parseSubentry(view, bytes, subRef.offset, subRef.id);
+        } catch (error) {
+          addManifestRow(manifest, stats, row(source, "", "", "", "subentry_error", `subentry ${subRef.id}: ${error.message}`));
+          continue;
+        }
+
+        for (const slotRef of subentry.slots) {
+          try {
+            const decoded = decodeObsSlot(view, bytes, slotRef.offset, subentry.transparentIndex);
+            const image = indexedToRgba(decoded.indexedPixels, decoded.width, decoded.height, subentry.palette, subentry.transparentIndex);
+            const pngBytes = await rgbaToPngBytes(decoded.width, decoded.height, image);
+            const filename = `sub${pad(subentry.id, 2)}_slot${pad(decoded.slotId, 3)}_${decoded.width}x${decoded.height}_x${decoded.x}_y${decoded.y}.png`;
+            outputs.push({ filename, data: pngBytes, decoded });
+          } catch (error) {
+            addManifestRow(manifest, stats, row(source, "", "", "", "slot_error", `subentry ${subentry.id}, slot ${slotRef.id}: ${error.message}`));
+          }
+        }
+      }
+
+      if (outputs.length === 0) {
+        const directResult = await processDirectObsFile(source, obsStem, bytes, view, zip, manifest, stats, "no standard decodable slots were found");
+        if (directResult.outputCount > 0) {
+          return directResult;
+        }
+        addManifestRow(manifest, stats, row(source, "", "", "", "no_decodable_slots", "no decodable OBS slots were found"));
+        return { outputCount: 0 };
+      }
+
+      for (const output of outputs) {
+        const outPath = outputs.length === 1
+          ? `Obs/single_files/${obsStem}_${output.filename}`
+          : `Obs/${obsStem}/${output.filename}`;
+        zip.addFile(outPath, output.data);
+        addManifestRow(manifest, stats, row(source, outPath, output.decoded.width, output.decoded.height, "ok", ""));
+        stats.png += 1;
+        stats.outputs.obsPng += 1;
+      }
+      return { outputCount: outputs.length };
+    }
+
+    async function processDirectObsFile(source, obsStem, bytes, view, zip, manifest, stats, reason) {
+      const paletteOffsets = directPaletteOffsetCandidates(obsStem, view);
+      if (!paletteOffsets.length) {
+        return { outputCount: 0 };
+      }
+      const slots = scanDirectSlots(view, bytes, 0, 512, 1024);
+      if (!slots.length) {
+        return { outputCount: 0 };
+      }
+
+      const renderParamsByOffset = directSlotRenderParamsBySlot(bytes, view, obsStem, slots, paletteOffsets[0], 0);
+      let outputCount = 0;
+      for (const slot of slots) {
+        const renderParams = renderParamsByOffset.get(slot.offset) || {
+          paletteOffset: paletteOffsets[0],
+          transparentIndex: 0,
+          source: "fallback",
+        };
+        if (renderParams.paletteOffset + 768 > bytes.length) {
+          addManifestRow(manifest, stats, row(source, "", "", "", "direct_palette_error", `palette out of bounds at ${renderParams.paletteOffset}`));
+          continue;
+        }
+        try {
+          const decoded = decodeObsSlot(view, bytes, slot.offset, renderParams.transparentIndex);
+          const palette = bytes.slice(renderParams.paletteOffset, renderParams.paletteOffset + 768);
+          const transparentRgb = paletteRgb(palette, renderParams.transparentIndex);
+          const alphaMode = chooseDirectAlphaMode(obsStem, transparentRgb);
+          const image = directIndexedToRgba(decoded.indexedPixels, decoded.width, decoded.height, palette, renderParams.transparentIndex, alphaMode, 64, 0.20);
+          const pngBytes = await rgbaToPngBytes(decoded.width, decoded.height, image);
+          const filename = `direct_slot${pad(decoded.slotId, 4)}_${padHex(decoded.offset, 8)}_${decoded.width}x${decoded.height}_x${decoded.x}_y${decoded.y}.png`;
+          const outPath = `Obs/${obsStem}/${filename}`;
+          zip.addFile(outPath, pngBytes);
+          addManifestRow(manifest, stats, row(source, outPath, decoded.width, decoded.height, "direct_ok", `${reason}; alpha=${alphaMode}; palette=0x${renderParams.paletteOffset.toString(16)}; ${renderParams.source}`));
+          stats.png += 1;
+          stats.outputs.obsPng += 1;
+          outputCount += 1;
+        } catch (error) {
+          addManifestRow(manifest, stats, row(source, "", "", "", "direct_slot_error", `slot ${slot.slotId}: ${error.message}`));
+        }
+      }
+      return { outputCount };
+    }
+
+    function parseObsStructure(view) {
+      if (view.byteLength < 12) {
+        throw new Error("OBS header is too short");
+      }
+      const subentryCount = u16(view, 2);
+      if (subentryCount < 1 || subentryCount > 512) {
+        throw new Error(`invalid subentry count ${subentryCount}`);
+      }
+      const subentries = [{ id: 0, offset: u32(view, 8) }];
+      let cursor = 0x0c;
+      for (let index = 0; index < subentryCount - 1; index += 1) {
+        if (cursor + 6 > view.byteLength) {
+          throw new Error("subentry offset table is truncated");
+        }
+        subentries.push({ id: u16(view, cursor), offset: u32(view, cursor + 2) });
+        cursor += 6;
+      }
+      return { subentries };
+    }
+
+    function parseSubentry(view, bytes, listedOffset, expectedId) {
+      const maxHeaderScan = 96;
+      for (let headerSkip = 0; headerSkip <= maxHeaderScan; headerSkip += 1) {
+        const header = listedOffset + headerSkip;
+        if (header + 7 + 768 > view.byteLength) {
+          continue;
+        }
+        const id = u16(view, header);
+        const slotCount = u16(view, header + 2);
+        const slotCountMinusOne = u16(view, header + 4);
+        if (id !== expectedId || slotCount < 1 || slotCount > 256 || slotCountMinusOne + 1 !== slotCount) {
+          continue;
+        }
+
+        const transparentIndex = bytes[header + 6];
+        const paletteStart = header + 7;
+        const paletteEnd = paletteStart + 768;
+        const palette = bytes.slice(paletteStart, paletteEnd);
+        const slots = [];
+        let cursor = paletteEnd;
+        let valid = true;
+
+        for (let index = 0; index < slotCount; index += 1) {
+          if (cursor + 6 > view.byteLength) {
+            valid = false;
+            break;
+          }
+          const slotId = u16(view, cursor);
+          const slotOffset = u32(view, cursor + 2);
+          if (slotOffset + 14 > view.byteLength) {
+            valid = false;
+            break;
+          }
+          const payloadSize = u32(view, slotOffset + 2);
+          const width = u16(view, slotOffset + 6);
+          const height = u16(view, slotOffset + 8);
+          if (width <= 0 || height <= 0 || width > 2048 || height > 2048) {
+            valid = false;
+            break;
+          }
+          if (payloadSize > view.byteLength - slotOffset - 14) {
+            valid = false;
+            break;
+          }
+          slots.push({ id: slotId, offset: slotOffset });
+          cursor += 6;
+        }
+
+        if (valid) {
+          return { id, offset: header, transparentIndex, palette, slots };
+        }
+      }
+      throw new Error(`subentry ${expectedId} was not found near offset ${listedOffset}`);
+    }
+
+    function decodeObsSlot(view, bytes, slotOffset, fill) {
+      const slotId = u16(view, slotOffset);
+      const payloadSize = u32(view, slotOffset + 2);
+      const width = u16(view, slotOffset + 6);
+      const height = u16(view, slotOffset + 8);
+      const x = s16(view, slotOffset + 10);
+      const y = s16(view, slotOffset + 12);
+      const payloadStart = slotOffset + 14;
+      const payloadEnd = payloadStart + payloadSize;
+      const payload = bytes.slice(payloadStart, payloadEnd);
+      const indexedPixels = decodeObsPayload(payload, width, height, OBS_PITCH, fill);
+      return { slotId, offset: slotOffset, payloadSize, width, height, x, y, indexedPixels };
+    }
+
+    function decodeObsPayload(payload, width, height, pitch, fill) {
+      if (payload.length < 2) {
+        throw new Error("payload is too short");
+      }
+      const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+      const recordCount = u16(view, 0);
+      const output = new Uint8Array(width * height);
+      output.fill(fill & 255);
+      let cursor = 2;
+      let outputIndex = 0;
+      let wrapped = false;
+
+      for (let record = 0; record < recordCount; record += 1) {
+        if (cursor + 4 > payload.length) {
+          throw new Error("payload record header is truncated");
+        }
+        let skip = u16(view, cursor);
+        cursor += 2;
+        const quadCount = payload[cursor];
+        cursor += 1;
+        const tailCount = payload[cursor];
+        cursor += 1;
+
+        let span = skip;
+        if (skip !== 0) {
+          let consumed = 0;
+          while (consumed < (span & 0xffff)) {
+            if (wrapped) {
+              wrapped = false;
+              span += width - pitch;
+              if (consumed !== (span & 0xffff)) {
+                outputIndex += 1;
+              }
+            } else {
+              outputIndex += 1;
+              if (outputIndex % width === 0) {
+                span += width - pitch;
+              }
+            }
+            consumed += 1;
+          }
+        }
+
+        const literalCount = tailCount + (quadCount * 4);
+        if (cursor + literalCount > payload.length) {
+          throw new Error("payload literal data is truncated");
+        }
+        if (outputIndex + literalCount > output.length) {
+          throw new Error("decoded literal run exceeds output buffer");
+        }
+        output.set(payload.slice(cursor, cursor + literalCount), outputIndex);
+        outputIndex += literalCount;
+        cursor += literalCount;
+
+        if ((tailCount + quadCount) !== 0 && outputIndex % width === 0) {
+          wrapped = true;
+        }
+      }
+      return output;
+    }
+
+    function indexedToRgba(indexedPixels, width, height, palette, transparentIndex) {
+      const rgba = new Uint8ClampedArray(width * height * 4);
+      for (let pixelIndex = 0; pixelIndex < indexedPixels.length; pixelIndex += 1) {
+        const paletteIndex = indexedPixels[pixelIndex];
+        const paletteOffset = paletteIndex * 3;
+        const rgbaOffset = pixelIndex * 4;
+        rgba[rgbaOffset] = palette[paletteOffset] || 0;
+        rgba[rgbaOffset + 1] = palette[paletteOffset + 1] || 0;
+        rgba[rgbaOffset + 2] = palette[paletteOffset + 2] || 0;
+        rgba[rgbaOffset + 3] = paletteIndex === transparentIndex ? 0 : 255;
+      }
+      return rgba;
+    }
+
+    function directPaletteOffsetCandidates(obsStem, view) {
+      const candidates = [];
+      const add = (value) => {
+        if (!Number.isFinite(value) || value < 0 || value + 768 > view.byteLength || candidates.includes(value)) {
+          return;
+        }
+        candidates.push(value);
+      };
+      const known = {
+        "0000": [0x26],
+        "0138": [0x58],
+        "0471": [0xe2, 0xe8],
+      };
+      for (const value of known[obsStem] || []) {
+        add(value);
+      }
+      if (view.byteLength >= 12) {
+        try {
+          add(u32(view, 8));
+        } catch {
+          // ignored
+        }
+      }
+      add(0x26);
+      add(0x58);
+      return candidates;
+    }
+
+    function scanDirectSlots(view, bytes, fill, maxDimension, maxSlots) {
+      const slots = [];
+      let offset = 0;
+      let occupiedUntil = 0;
+      while (offset + 14 <= view.byteLength) {
+        if (offset < occupiedUntil) {
+          offset = occupiedUntil;
+          continue;
+        }
+
+        const slotId = u16(view, offset);
+        const payloadSize = u32(view, offset + 2);
+        const width = u16(view, offset + 6);
+        const height = u16(view, offset + 8);
+        const x = s16(view, offset + 10);
+        const y = s16(view, offset + 12);
+        const payloadStart = offset + 14;
+        const payloadEnd = payloadStart + payloadSize;
+        if (
+          payloadSize < 2
+          || payloadEnd > view.byteLength
+          || width < 1
+          || height < 1
+          || width > maxDimension
+          || height > maxDimension
+          || Math.abs(x) > 4096
+          || Math.abs(y) > 4096
+          || slotId > 4096
+        ) {
+          offset += 1;
+          continue;
+        }
+
+        const recordCount = u16(view, payloadStart);
+        if (recordCount < 1 || recordCount > width * height || payloadSize < 2 + (recordCount * 4)) {
+          offset += 1;
+          continue;
+        }
+
+        try {
+          const decoded = decodeObsSlot(view, bytes, offset, fill);
+          const nonFillPixels = countNonFillPixels(decoded.indexedPixels, fill);
+          if (nonFillPixels <= 0) {
+            offset += 1;
+            continue;
+          }
+          slots.push({ ...decoded, nonFillPixels });
+          occupiedUntil = payloadEnd;
+          offset = payloadEnd;
+          if (slots.length >= maxSlots) {
+            break;
+          }
+        } catch {
+          offset += 1;
+        }
+      }
+      return slots;
+    }
+
+    function directSlotRenderParamsBySlot(bytes, view, obsStem, slots, fallbackPaletteOffset, fallbackTransparentIndex) {
+      const params = new Map();
+      let previousEnd = 0;
+      let previousSlotId = null;
+      let currentPaletteOffset = fallbackPaletteOffset;
+      let currentTransparentIndex = fallbackTransparentIndex;
+      let currentSource = "fallback";
+      let firstHeaderOffset = null;
+
+      if (obsStem !== "0000" && slots.length && view.byteLength >= 12) {
+        const candidate = u32(view, 8);
+        const firstSlotOffset = slots[0].offset;
+        if (candidate >= 0 && candidate + 7 + 768 <= firstSlotOffset) {
+          try {
+            if (u16(view, candidate) === slots[0].slotId && u16(view, candidate + 2) > 0) {
+              firstHeaderOffset = candidate;
+            }
+          } catch {
+            firstHeaderOffset = null;
+          }
+        }
+      }
+
+      for (let index = 0; index < slots.length; index += 1) {
+        const slot = slots[index];
+        const gap = slot.offset - previousEnd;
+        const startsGroup = index === 0 || gap > 256 || (previousSlotId !== null && slot.slotId <= previousSlotId);
+        if (startsGroup) {
+          let headerOffset = null;
+          if (index === 0 && firstHeaderOffset !== null) {
+            headerOffset = firstHeaderOffset;
+          } else if (previousEnd > 0 && previousEnd + 7 + 768 <= slot.offset) {
+            headerOffset = previousEnd;
+          }
+
+          if (headerOffset !== null) {
+            currentPaletteOffset = headerOffset + 7;
+            currentTransparentIndex = bytes[headerOffset + 6];
+            currentSource = `group-header@0x${headerOffset.toString(16)}`;
+          } else {
+            currentPaletteOffset = fallbackPaletteOffset;
+            currentTransparentIndex = fallbackTransparentIndex;
+            currentSource = "fallback";
+          }
+        }
+        params.set(slot.offset, {
+          paletteOffset: currentPaletteOffset,
+          transparentIndex: currentTransparentIndex,
+          source: currentSource,
+        });
+        previousEnd = slot.offset + 14 + slot.payloadSize;
+        previousSlotId = slot.slotId;
+      }
+      return params;
+    }
+
+    function directIndexedToRgba(indexedPixels, width, height, palette, transparentIndex, alphaMode, keyThreshold, dominantBorderRatio) {
+      const transparentPixels = directTransparentPixelSet(indexedPixels, width, height, palette, transparentIndex, alphaMode, keyThreshold, dominantBorderRatio);
+      const rgba = new Uint8ClampedArray(width * height * 4);
+      for (let pixelIndex = 0; pixelIndex < indexedPixels.length; pixelIndex += 1) {
+        const paletteIndex = indexedPixels[pixelIndex];
+        const paletteOffset = paletteIndex * 3;
+        const x = pixelIndex % width;
+        const y = Math.floor(pixelIndex / width);
+        const rgbaOffset = pixelIndex * 4;
+        rgba[rgbaOffset] = palette[paletteOffset] || 0;
+        rgba[rgbaOffset + 1] = palette[paletteOffset + 1] || 0;
+        rgba[rgbaOffset + 2] = palette[paletteOffset + 2] || 0;
+        rgba[rgbaOffset + 3] = transparentPixels.has(`${x},${y}`) ? 0 : 255;
+      }
+      return rgba;
+    }
+
+    function directTransparentPixelSet(indexedPixels, width, height, palette, transparentIndex, alphaMode, keyThreshold, dominantBorderRatio) {
+      if (alphaMode === "none") {
+        return new Set();
+      }
+      if (alphaMode === "global") {
+        return transparentIndexPixelSet(indexedPixels, width, transparentIndex);
+      }
+      if (alphaMode === "key-global") {
+        const transparentRgb = paletteRgb(palette, transparentIndex);
+        const keyIndices = keyPaletteIndices(palette, transparentRgb, keyThreshold);
+        return paletteIndexPixelSet(indexedPixels, width, keyIndices);
+      }
+      if (alphaMode === "dominant-border") {
+        const keyIndices = new Set([transparentIndex]);
+        const borderIndices = [];
+        for (let x = 0; x < width; x += 1) {
+          borderIndices.push(indexedPixels[x]);
+          borderIndices.push(indexedPixels[(height - 1) * width + x]);
+        }
+        for (let y = 0; y < height; y += 1) {
+          borderIndices.push(indexedPixels[y * width]);
+          borderIndices.push(indexedPixels[y * width + width - 1]);
+        }
+        const minCount = Math.max(4, Math.floor(borderIndices.length * dominantBorderRatio));
+        const counts = new Map();
+        for (const paletteIndex of borderIndices) {
+          counts.set(paletteIndex, (counts.get(paletteIndex) || 0) + 1);
+        }
+        for (const [paletteIndex, count] of counts.entries()) {
+          if (count >= minCount) {
+            keyIndices.add(paletteIndex);
+          }
+        }
+        return floodKeyPixels(indexedPixels, width, height, keyIndices, transparentIndex);
+      }
+      return floodKeyPixels(indexedPixels, width, height, new Set([transparentIndex]), transparentIndex);
+    }
+
+    function transparentIndexPixelSet(indexedPixels, width, transparentIndex) {
+      const pixels = new Set();
+      for (let index = 0; index < indexedPixels.length; index += 1) {
+        if (indexedPixels[index] === transparentIndex) {
+          pixels.add(`${index % width},${Math.floor(index / width)}`);
+        }
+      }
+      return pixels;
+    }
+
+    function paletteIndexPixelSet(indexedPixels, width, paletteIndices) {
+      const pixels = new Set();
+      for (let index = 0; index < indexedPixels.length; index += 1) {
+        if (paletteIndices.has(indexedPixels[index])) {
+          pixels.add(`${index % width},${Math.floor(index / width)}`);
+        }
+      }
+      return pixels;
+    }
+
+    function floodKeyPixels(indexedPixels, width, height, keyIndices, transparentIndex) {
+      const transparentPixels = transparentIndexPixelSet(indexedPixels, width, transparentIndex);
+      const queue = [];
+      const connected = new Set();
+      const enqueue = (x, y) => {
+        const key = `${x},${y}`;
+        if (connected.has(key) || !keyIndices.has(indexedPixels[y * width + x])) {
+          return;
+        }
+        connected.add(key);
+        queue.push([x, y]);
+      };
+      for (let x = 0; x < width; x += 1) {
+        enqueue(x, 0);
+        enqueue(x, height - 1);
+      }
+      for (let y = 0; y < height; y += 1) {
+        enqueue(0, y);
+        enqueue(width - 1, y);
+      }
+      while (queue.length) {
+        const [x, y] = queue.shift();
+        for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+          if (nx >= 0 && ny >= 0 && nx < width && ny < height) {
+            enqueue(nx, ny);
+          }
+        }
+      }
+      for (const key of connected) {
+        transparentPixels.add(key);
+      }
+      return transparentPixels;
+    }
+
+    function keyPaletteIndices(palette, transparentRgb, threshold) {
+      const indices = new Set();
+      for (let index = 0; index < 256; index += 1) {
+        const rgb = paletteRgb(palette, index);
+        if (Math.max(Math.abs(rgb[0] - transparentRgb[0]), Math.abs(rgb[1] - transparentRgb[1]), Math.abs(rgb[2] - transparentRgb[2])) <= threshold) {
+          indices.add(index);
+        }
+      }
+      return indices;
+    }
+
+    function paletteRgb(palette, paletteIndex) {
+      const offset = paletteIndex * 3;
+      return [palette[offset] || 0, palette[offset + 1] || 0, palette[offset + 2] || 0];
+    }
+
+    function chooseDirectAlphaMode(obsStem, transparentRgb) {
+      if (obsStem === "0138") {
+        return "dominant-border";
+      }
+      const [red, green, blue] = transparentRgb;
+      if (blue >= 180 && red <= 80 && green <= 100) {
+        return "key-global";
+      }
+      return "global";
+    }
+
+    function countNonFillPixels(indexedPixels, fill) {
+      let count = 0;
+      for (const value of indexedPixels) {
+        if (value !== fill) {
+          count += 1;
+        }
+      }
+      return count;
+    }
+
+    async function standardImageToPng(file) {
+      const bytes = await resourceBytes(file);
+      const mime = detectImageMime(bytes);
+      const blob = new Blob([bytes], { type: mime });
+      const bitmap = await createImageBitmap(blob);
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const context = canvas.getContext("2d");
+      context.drawImage(bitmap, 0, 0);
+      bitmap.close?.();
+      return blobFromCanvas(canvas);
+    }
+
+    async function rgbaToPngBytes(width, height, rgba) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      context.putImageData(new ImageData(rgba, width, height), 0, 0);
+      return blobFromCanvas(canvas);
+    }
+
+    async function blobFromCanvas(canvas) {
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob((value) => value ? resolve(value) : reject(new Error("canvas PNG conversion failed")), "image/png");
+      });
+      return new Uint8Array(await blob.arrayBuffer());
+    }
+
+    async function getPngSize(bytes) {
+      const blob = new Blob([bytes], { type: "image/png" });
+      const bitmap = await createImageBitmap(blob);
+      const size = { width: bitmap.width, height: bitmap.height };
+      bitmap.close?.();
+      return size;
+    }
+
+    function detectImageMime(bytes) {
+      if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+        return "image/jpeg";
+      }
+      if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) {
+        return "image/gif";
+      }
+      if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+        return "image/png";
+      }
+      return "application/octet-stream";
+    }
+
+    function addManifest(zip, path, rows) {
+      const fields = ["source", "output", "width", "height", "status", "error"];
+      const csv = [
+        fields.join(","),
+        ...rows.map((item) => fields.map((field) => csvEscape(item[field])).join(",")),
+      ].join("\r\n");
+      zip.addFile(path, encodeCsv(csv + "\r\n", activeCsvEncoding));
+    }
+
+    function row(source, output, width, height, status, error) {
+      return { source, output, width, height, status, error };
+    }
+
+    function addManifestRow(manifest, stats, item) {
+      manifest.push(item);
+      if (!stats || !stats.statusCounts) {
+        return;
+      }
+
+      stats.statusCounts.set(item.status, (stats.statusCounts.get(item.status) || 0) + 1);
+      if (item.status === "ok") {
+        return;
+      }
+
+      const sampleKey = `${item.status}:${item.source}`;
+      if (!stats.failureSampleKeys.has(sampleKey) && stats.failureSamples.length < 20) {
+        stats.failureSampleKeys.add(sampleKey);
+        stats.failureSamples.push(item);
+      }
+    }
+
+    function logObsProgress(stats) {
+      const processed = stats.obsFilesWithOutput + stats.obsFilesWithoutOutput;
+      const statusText = formatStatusCounts(stats.statusCounts);
+      log(`OBS 진행: 파일 ${processed.toLocaleString()}개, PNG ${stats.png.toLocaleString()}개, 출력 있음 ${stats.obsFilesWithOutput.toLocaleString()}개, 출력 없음 ${stats.obsFilesWithoutOutput.toLocaleString()}개`);
+      if (statusText) {
+        log(`OBS status: ${statusText}`);
+      }
+    }
+
+    function logFailureSamples(stats) {
+      if (!stats.failureSamples.length) {
+        return;
+      }
+      log("대표 실패 샘플:");
+      for (const item of stats.failureSamples) {
+        log(`- ${item.status}: ${item.source} / ${item.error}`);
+      }
+    }
+
+    function formatStatusCounts(statusCounts) {
+      return Array.from(statusCounts.entries())
+        .sort((left, right) => right[1] - left[1])
+        .map(([status, count]) => `${status}=${count.toLocaleString()}`)
+        .join(", ");
+    }
+
+    function csvEscape(value) {
+      const text = String(value ?? "");
+      return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    }
+
+    function selectedCsvEncoding() {
+      return document.querySelector('input[name="csvEncoding"]:checked')?.value || "euc-kr";
+    }
+
+    function encodeCsv(text, encoding) {
+      if (encoding === "utf-8-bom") {
+        const bytes = textEncoder.encode(text);
+        const output = new Uint8Array(bytes.length + 3);
+        output.set([0xef, 0xbb, 0xbf], 0);
+        output.set(bytes, 3);
+        return output;
+      }
+      if (encoding === "utf-8") {
+        return textEncoder.encode(text);
+      }
+      return encodeCp949(text);
+    }
+
+    function encodeCp949(text) {
+      const map = getCp949EncodeMap();
+      const bytes = [];
+      for (const char of text) {
+        const encoded = map.get(char);
+        if (encoded) {
+          for (const byte of encoded) {
+            bytes.push(byte);
+          }
+        } else {
+          bytes.push(0x3f);
+        }
+      }
+      return new Uint8Array(bytes);
+    }
+
+    function getCp949EncodeMap() {
+      if (cp949EncodeMap) {
+        return cp949EncodeMap;
+      }
+      const decoder = new TextDecoder("windows-949", { fatal: true });
+      const map = new Map();
+      for (let byte = 0; byte <= 0x7f; byte += 1) {
+        map.set(String.fromCharCode(byte), [byte]);
+      }
+      for (let lead = 0x81; lead <= 0xfe; lead += 1) {
+        for (let trail = 0x41; trail <= 0xfe; trail += 1) {
+          try {
+            const char = decoder.decode(new Uint8Array([lead, trail]));
+            if (char.length === 1 && !map.has(char)) {
+              map.set(char, [lead, trail]);
+            }
+          } catch {
+            // Skip byte pairs that are not valid in Windows-949.
+          }
+        }
+      }
+      cp949EncodeMap = map;
+      return cp949EncodeMap;
+    }
+
+    function addCsvFile(zip, path, rows, fields, options = {}) {
+      const csv = [
+        fields.join(","),
+        ...rows.map((item) => fields.map((field) => csvEscape(item[field])).join(",")),
+      ].join("\r\n");
+      zip.addFile(path, encodeCsv(csv + "\r\n", activeCsvEncoding));
+      if (options.stats && options.outputKey) {
+        options.stats.outputs[options.outputKey] += 1;
+        refreshOutputCounts(options.stats);
+      }
+    }
+
+    async function processTextAndMappings(selected, zip, options, stats) {
+      let txrRows = [];
+      if (selected.txr.length) {
+        const txrResource = selected.txr[0];
+        try {
+          txrRows = parseTxr(await resourceBytes(txrResource));
+          log(`TXR 파싱: ${txrResource.path} -> ${txrRows.length.toLocaleString()}개 문자열`);
+        } catch (error) {
+          log(`TXR 파싱 실패: ${txrResource.path} / ${error.message}`);
+        }
+      } else if (options.text || options.chrMap) {
+        log("TXR 없음: 이름표/CHR 매핑의 이름 해석 일부가 비어 있을 수 있습니다.");
+      }
+
+      let textRows = [];
+      let genericRows = [];
+      let tlcRows = [];
+      let chrRows = [];
+      if (options.text) {
+        const textResult = await extractTextResources(selected.text);
+        textRows = textResult.allRows;
+        genericRows = textResult.genericRows;
+        tlcRows = textResult.tlcRows;
+        addCsvFile(zip, "Text/tlc_dialogue.csv", tlcRows, ["source", "origin", "entry_index", "meta_id", "offset", "byte_length", "text"], { stats, outputKey: "textCsv" });
+        addCsvFile(zip, "Text/generic_strings.csv", genericRows, ["source", "origin", "offset", "byte_length", "text"], { stats, outputKey: "textCsv" });
+        addCsvFile(zip, "Text/all_strings.csv", textRows, ["kind", "source", "origin", "entry_index", "meta_id", "offset", "byte_length", "text"], { stats, outputKey: "textCsv" });
+        addCsvFile(zip, "Text/manifest.csv", textResult.manifestRows, ["source", "origin", "size", "tlc_entries", "generic_strings", "status", "notes"], { stats, outputKey: "textCsv" });
+        for (const fileRow of textResult.byFileRows) {
+          zip.addFile(`Text/by_file/${safeFileName(fileRow.source)}.txt`, textEncoder.encode(fileRow.text));
+        }
+
+        if (txrRows.length) {
+          writeTxrTables(zip, txrRows, stats);
+        }
+      }
+
+      if (options.chrMap) {
+        const txrMaps = buildTxrLookup(txrRows);
+        const obsNames = new Set(selected.obsLookup.map((resource) => baseName(resource.path).toLowerCase()));
+        chrRows = await buildChrResourceMap(selected.chr, txrMaps, obsNames);
+        addCsvFile(
+          zip,
+          "Chr/chr_resource_map.csv",
+          chrRows,
+          [
+            "chr_file",
+            "chr_code",
+            "name_code",
+            "name",
+            "alt_name_code",
+            "alt_name",
+            "corps_code",
+            "corps_name",
+            "sprite_code",
+            "sprite_name",
+            "sprite_obs_exists",
+            "sprite_obs_file",
+            "face_code",
+            "face_name",
+            "face_obs_exists",
+            "face_obs_file",
+            "job_code",
+            "job_name",
+            "chr_index_obs_exists",
+            "chr_index_obs_file",
+          ],
+          { stats, outputKey: "textCsv" },
+        );
+      }
+
+      const totalRows = textRows.length + txrRows.length + chrRows.length;
+      return { totalRows, txrRows: txrRows.length, chrRows: chrRows.length };
+    }
+
+    async function extractTextResources(resources) {
+      const tlcRows = [];
+      const genericRows = [];
+      const allRows = [];
+      const manifestRows = [];
+      const byFileRows = [];
+
+      for (const resource of resources) {
+        const bytes = await resourceBytes(resource);
+        const ext = extensionName(resource.path);
+        const fileLines = [];
+        let status = "ok";
+        let notes = "";
+        let tlcCount = 0;
+        let genericCount = 0;
+
+        if (ext === ".tlc") {
+          const parsed = parseTlc(bytes);
+          status = parsed.status;
+          notes = JSON.stringify(parsed.meta);
+          if (parsed.rows.length) {
+            for (const item of parsed.rows) {
+              const outputRow = {
+                source: resource.path,
+                origin: resource.origin || "",
+                entry_index: item.entryIndex,
+                meta_id: item.metaId ?? "",
+                offset: formatOffset(item.offset),
+                byte_length: item.byteLength,
+                text: item.text,
+              };
+              tlcRows.push(outputRow);
+              allRows.push({ kind: "tlc", ...outputRow });
+              fileLines.push(`[${pad(item.entryIndex, 4)}] ${item.text}`);
+            }
+            tlcCount = parsed.rows.length;
+          } else {
+            const scanned = scanCp949Strings(bytes, ext);
+            genericCount = appendGenericRows(resource, scanned, genericRows, allRows, fileLines);
+          }
+        } else {
+          const scanned = scanCp949Strings(bytes, ext);
+          genericCount = appendGenericRows(resource, scanned, genericRows, allRows, fileLines);
+        }
+
+        if (fileLines.length) {
+          byFileRows.push({
+            source: resource.path,
+            text: `# ${resource.path}\n# origin: ${resource.origin || ""}\n\n${fileLines.join("\n")}\n`,
+          });
+        }
+        manifestRows.push({
+          source: resource.path,
+          origin: resource.origin || "",
+          size: bytes.length,
+          tlc_entries: tlcCount,
+          generic_strings: genericCount,
+          status,
+          notes,
+        });
+      }
+
+      return { tlcRows, genericRows, allRows, manifestRows, byFileRows };
+    }
+
+    function appendGenericRows(resource, scanned, genericRows, allRows, fileLines) {
+      for (let index = 0; index < scanned.length; index += 1) {
+        const item = scanned[index];
+        const outputRow = {
+          source: resource.path,
+          origin: resource.origin || "",
+          offset: formatOffset(item.offset),
+          byte_length: item.byteLength,
+          text: item.text,
+        };
+        genericRows.push(outputRow);
+        allRows.push({ kind: "generic", entry_index: index, meta_id: "", ...outputRow });
+        fileLines.push(`[${pad(index, 4)} @ ${formatOffset(item.offset)}] ${item.text}`);
+      }
+      return scanned.length;
+    }
+
+    function parseTlc(bytes) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      if (bytes.length < 16) {
+        return { rows: [], status: "too_short", meta: { status: "too_short" } };
+      }
+      const count = u16(view, 2);
+      const secondaryCount = u16(view, 4);
+      const textLength = u32(view, 6);
+      if (count === 0 || textLength === 0) {
+        return { rows: [], status: "empty", meta: { status: "empty", count, secondaryCount, textLength } };
+      }
+
+      const tableLength = ((count - 1) * 10) + 4;
+      const tableStart = 0x10;
+      const tableEnd = tableStart + tableLength;
+      const textBase = bytes.length - textLength;
+      if (tableEnd > bytes.length || textBase < tableEnd) {
+        return { rows: [], status: "bad_table", meta: { status: "bad_table", count, secondaryCount, textLength, tableEnd, textBase } };
+      }
+
+      const lengths = [];
+      const metaIds = [];
+      const cumulativeEnds = [];
+      let cursor = tableStart;
+      for (let index = 0; index < count - 1; index += 1) {
+        lengths.push(u32(view, cursor));
+        metaIds.push(u16(view, cursor + 4));
+        cumulativeEnds.push(u32(view, cursor + 6));
+        cursor += 10;
+      }
+      lengths.push(u32(view, cursor));
+      metaIds.push("");
+      cumulativeEnds.push("");
+
+      const rows = [];
+      let textCursor = textBase;
+      for (let index = 0; index < lengths.length; index += 1) {
+        const length = lengths[index];
+        const raw = bytes.slice(textCursor, textCursor + length);
+        const nul = raw.indexOf(0);
+        const textBytes = nul >= 0 ? raw.slice(0, nul) : raw;
+        rows.push({
+          entryIndex: index,
+          metaId: metaIds[index],
+          offset: textCursor,
+          byteLength: length,
+          cumulativeEnd: cumulativeEnds[index],
+          text: cleanText(decodeCp949(textBytes)),
+        });
+        textCursor += length;
+      }
+      let status = "ok";
+      const lengthSum = lengths.reduce((sum, value) => sum + value, 0);
+      if (lengthSum !== textLength) {
+        status = "length_sum_mismatch";
+      }
+      if (textCursor !== bytes.length) {
+        status = "text_end_mismatch";
+      }
+      return {
+        rows,
+        status,
+        meta: { status, count, secondaryCount, textLength, textBase, tableEnd, lengthSum },
+      };
+    }
+
+    function scanCp949Strings(bytes, ext) {
+      const strings = [];
+      let start = null;
+      for (let index = 0; index <= bytes.length; index += 1) {
+        const byte = index < bytes.length ? bytes[index] : 0;
+        const separator = byte === 0 || (byte < 0x20 && byte !== 0x09 && byte !== 0x0a && byte !== 0x0d);
+        if (separator) {
+          if (start !== null && index - start >= 2) {
+            const raw = bytes.slice(start, index);
+            const text = cleanText(decodeCp949(raw));
+            if (acceptGenericText(text, ext)) {
+              strings.push({ offset: start, byteLength: raw.length, text });
+            }
+          }
+          start = null;
+        } else if (start === null) {
+          start = index;
+        }
+      }
+      return strings;
+    }
+
+    function parseTxr(bytes) {
+      const marker = new Uint8Array([0xbe, 0xf8, 0xc0, 0xbd, 0x00, 0x64, 0x65, 0x66, 0x61, 0x75, 0x6c, 0x74, 0x00]);
+      const textBase = findBytes(bytes, marker);
+      if (textBase < 0) {
+        throw new Error("TXR string marker was not found");
+      }
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const maxRelative = bytes.length - textBase;
+      const rows = [];
+      for (let recordOffset = 0x0c; recordOffset + 10 <= textBase; recordOffset += 10) {
+        const relativeOffset = u32(view, recordOffset);
+        const byteLength = u16(view, recordOffset + 4);
+        const group = u16(view, recordOffset + 6);
+        const txrId = u16(view, recordOffset + 8);
+        const textOffset = textBase + relativeOffset;
+        if (relativeOffset >= maxRelative || byteLength === 0 || byteLength > 1000 || textOffset + byteLength > bytes.length) {
+          continue;
+        }
+        const raw = bytes.slice(textOffset, textOffset + byteLength);
+        if (raw[raw.length - 1] !== 0) {
+          continue;
+        }
+        const text = cleanText(decodeCp949(raw.slice(0, -1)));
+        if (!text || text.includes("�")) {
+          continue;
+        }
+        rows.push({
+          category: "all",
+          txr_id: txrId,
+          group,
+          group_hex: `0x${group.toString(16).padStart(4, "0")}`,
+          group_label: TXR_GROUP_LABELS[group] || "unknown",
+          record_offset: formatOffset(recordOffset),
+          relative_offset: formatOffset(relativeOffset),
+          offset: formatOffset(textOffset),
+          byte_length: byteLength,
+          is_heading: isHeadingText(text),
+          text,
+        });
+      }
+      return rows;
+    }
+
+    function writeTxrTables(zip, txrRows, stats) {
+      const fields = ["category", "txr_id", "group_hex", "group_label", "record_offset", "relative_offset", "offset", "byte_length", "is_heading", "text"];
+      addCsvFile(zip, "NameTables/txr_strings.csv", txrRows, fields, { stats, outputKey: "textCsv" });
+      for (const [tableName, groups] of Object.entries(NAME_TABLE_GROUPS)) {
+        const rows = txrRows
+          .filter((row) => groups.has(row.group))
+          .map((row) => ({ ...row, category: tableName }));
+        addCsvFile(zip, `NameTables/${tableName}.csv`, rows, fields, { stats, outputKey: "textCsv" });
+      }
+    }
+
+    function buildTxrLookup(txrRows) {
+      const byId = new Map();
+      const byGroupAndId = new Map();
+      for (const row of txrRows) {
+        if (row.is_heading) {
+          continue;
+        }
+        if (!byId.has(row.txr_id)) {
+          byId.set(row.txr_id, row.text);
+        }
+        byGroupAndId.set(`${row.group}:${row.txr_id}`, row.text);
+      }
+      return {
+        byId,
+        byGroupAndId,
+        lookup(code, groups = []) {
+          for (const group of groups) {
+            const value = byGroupAndId.get(`${group}:${code}`);
+            if (value) {
+              return value;
+            }
+          }
+          return byId.get(code) || "";
+        },
+      };
+    }
+
+    async function buildChrResourceMap(chrResources, txrMaps, obsNames) {
+      const rows = [];
+      const sorted = Array.from(chrResources).sort((left, right) => baseName(left.path).localeCompare(baseName(right.path), undefined, { numeric: true }));
+      for (const resource of sorted) {
+        const bytes = await resourceBytes(resource);
+        if (bytes.length < 14) {
+          continue;
+        }
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const chrCode = parseInt(stem(baseName(resource.path)), 10);
+        const nameCode = u16(view, 2);
+        const altNameCode = u16(view, 4);
+        const corpsCode = u16(view, 6);
+        const spriteCode = u16(view, 8);
+        const faceCode = u16(view, 10);
+        const jobCode = u16(view, 12);
+        const spriteObsFile = `${pad(spriteCode, 4)}.obs`;
+        const faceObsFile = `${pad(faceCode, 4)}.obs`;
+        const chrIndexObsFile = `${pad(chrCode, 4)}.obs`;
+        rows.push({
+          chr_file: baseName(resource.path),
+          chr_code: chrCode,
+          name_code: nameCode,
+          name: lookupCharacterName(txrMaps, nameCode),
+          alt_name_code: altNameCode,
+          alt_name: lookupCharacterName(txrMaps, altNameCode),
+          corps_code: corpsCode,
+          corps_name: txrMaps.lookup(corpsCode, [0x1080, 0x37e4]),
+          sprite_code: spriteCode,
+          sprite_name: txrMaps.lookup(spriteCode),
+          sprite_obs_exists: obsNames.has(spriteObsFile.toLowerCase()),
+          sprite_obs_file: obsNames.has(spriteObsFile.toLowerCase()) ? spriteObsFile : "",
+          face_code: faceCode,
+          face_name: lookupCharacterName(txrMaps, faceCode),
+          face_obs_exists: obsNames.has(faceObsFile.toLowerCase()),
+          face_obs_file: obsNames.has(faceObsFile.toLowerCase()) ? faceObsFile : "",
+          job_code: jobCode,
+          job_name: txrMaps.lookup(jobCode, [0x1124, 0x3744, 0x37e4]),
+          chr_index_obs_exists: obsNames.has(chrIndexObsFile.toLowerCase()),
+          chr_index_obs_file: obsNames.has(chrIndexObsFile.toLowerCase()) ? chrIndexObsFile : "",
+        });
+      }
+      return rows;
+    }
+
+    function lookupCharacterName(txrMaps, code) {
+      return txrMaps.lookup(code, [0x750c, 0x31bc, 0x3290, 0x5c14, 0xfdcc]);
+    }
+
+    function decodeCp949(bytes) {
+      return cp949Decoder.decode(bytes);
+    }
+
+    function cleanText(text) {
+      return String(text || "")
+        .replaceAll("\u0000", "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n")
+        .replace(/[ \t]+/g, " ")
+        .trim();
+    }
+
+    function acceptGenericText(text, ext) {
+      if (!text || text.includes("�") || printableRatio(text) < 0.88) {
+        return false;
+      }
+      const hangul = hangulCount(text);
+      if (ext === ".tlb" || ext === ".tlf") {
+        return hangul >= 1 && text.length >= 2;
+      }
+      if (hangul >= 2) {
+        return true;
+      }
+      if (hangul === 1 && text.length >= 6) {
+        return true;
+      }
+      const asciiLetters = Array.from(text).filter((char) => /^[A-Za-z]$/.test(char)).length;
+      return asciiLetters >= 4 && text.length >= 6;
+    }
+
+    function hangulCount(text) {
+      return Array.from(text).filter((char) => char >= "가" && char <= "힣").length;
+    }
+
+    function printableRatio(text) {
+      if (!text) {
+        return 0;
+      }
+      const chars = Array.from(text);
+      const printable = chars.filter((char) => char === "\n" || char === "\t" || !/[\u0000-\u001f\u007f]/.test(char)).length;
+      return printable / chars.length;
+    }
+
+    function isHeadingText(text) {
+      const stripped = text.trim();
+      return stripped.startsWith("=") || stripped.startsWith("-") || stripped.startsWith("<") || (stripped.match(/=/g) || []).length >= 4 || (stripped.match(/-/g) || []).length >= 4;
+    }
+
+    function findBytes(bytes, marker) {
+      for (let index = 0; index <= bytes.length - marker.length; index += 1) {
+        let matched = true;
+        for (let cursor = 0; cursor < marker.length; cursor += 1) {
+          if (bytes[index + cursor] !== marker[cursor]) {
+            matched = false;
+            break;
+          }
+        }
+        if (matched) {
+          return index;
+        }
+      }
+      return -1;
+    }
+
+    function formatOffset(value) {
+      return `0x${Number(value).toString(16).padStart(8, "0")}`;
+    }
+
+    function safeFileName(path) {
+      return path.replaceAll("\\", "__").replaceAll("/", "__").replace(/[^0-9A-Za-z._-]+/g, "_") || "resource";
+    }
+
+    function u16(view, offset) {
+      if (offset + 2 > view.byteLength) {
+        throw new Error(`u16 out of bounds at ${offset}`);
+      }
+      return view.getUint16(offset, true);
+    }
+
+    function u32(view, offset) {
+      if (offset + 4 > view.byteLength) {
+        throw new Error(`u32 out of bounds at ${offset}`);
+      }
+      return view.getUint32(offset, true);
+    }
+
+    function s16(view, offset) {
+      if (offset + 2 > view.byteLength) {
+        throw new Error(`s16 out of bounds at ${offset}`);
+      }
+      return view.getInt16(offset, true);
+    }
+
+    function parseIdxRecords(bytes, source) {
+      if (bytes.length < 42) {
+        throw new Error("idx file is too short");
+      }
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const declaredCount = Math.floor(u32(view, 0) / 0x10000);
+      const maxRecordCount = Math.floor((bytes.length - 6) / 36);
+      const recordCount = Math.min(declaredCount, maxRecordCount);
+      const records = [];
+      for (let index = 0; index < recordCount; index += 1) {
+        const offset = 6 + (index * 36);
+        const start = u32(view, offset + 2);
+        const end = u32(view, offset + 8);
+        const fileName = decodeNotString(bytes, offset + 14, 9);
+        const pakName = decodeNotString(bytes, offset + 23, 13);
+        if (!fileName || !pakName) {
+          continue;
+        }
+        records.push({ source, index, start, end, fileName, pakName });
+      }
+      return records;
+    }
+
+    function decodeNotString(bytes, offset, length) {
+      const chars = [];
+      for (let index = 0; index < length; index += 1) {
+        const value = (~bytes[offset + index]) & 0xff;
+        if (value === 0) {
+          break;
+        }
+        chars.push(String.fromCharCode(value));
+      }
+      return chars.join("").trim();
+    }
+
+    function fileResource(file) {
+      return {
+        path: normalizePath(file),
+        file,
+        origin: "loose",
+      };
+    }
+
+    function bytesResource(path, bytes, origin = "pak") {
+      return {
+        path: path.replaceAll("\\", "/"),
+        bytes,
+        origin,
+      };
+    }
+
+    async function resourceBytes(resource) {
+      if (resource.bytes) {
+        return resource.bytes;
+      }
+      return new Uint8Array(await resource.file.arrayBuffer());
+    }
+
+    function mergeResources(archived, direct) {
+      const byPath = new Map();
+      for (const resource of archived) {
+        byPath.set(resource.path.toLowerCase(), resource);
+      }
+      for (const resource of direct) {
+        byPath.set(resource.path.toLowerCase(), resource);
+      }
+      return Array.from(byPath.values()).sort((left, right) => left.path.localeCompare(right.path, undefined, { numeric: true }));
+    }
+
+    function bucketForPath(path) {
+      const lowerName = baseName(path).toLowerCase();
+      if (lowerName.endsWith(".bgr")) {
+        return "bgr";
+      }
+      if (lowerName.endsWith(".obs")) {
+        return "obs";
+      }
+      if (lowerName.endsWith(".chr")) {
+        return "chr";
+      }
+      if (lowerName === "txr.dat" && hasSegment(path, "txr")) {
+        return "txr";
+      }
+      if (TEXT_EXTENSIONS.has(extensionName(path)) && isTextResourcePath(path)) {
+        return "text";
+      }
+      if (SOUND_EXTENSIONS.has(extensionName(path)) && isSoundResourcePath(path)) {
+        return "sound";
+      }
+      if (VIDEO_EXTENSIONS.has(extensionName(path)) && isVideoResourcePath(path)) {
+        return "video";
+      }
+      return "";
+    }
+
+    function normalizePath(file) {
+      return (file.webkitRelativePath || file.name).replaceAll("\\", "/");
+    }
+
+    function directoryName(path) {
+      const normalized = path.replaceAll("\\", "/");
+      const index = normalized.lastIndexOf("/");
+      return index >= 0 ? normalized.slice(0, index) : "";
+    }
+
+    function hasSegment(path, segment) {
+      const target = segment.toLowerCase();
+      return path.split(/[\\/]+/).some((part) => part.toLowerCase() === target);
+    }
+
+    function isIgnoredPath(path) {
+      return hasSegment(path, "리소스 추출기") || hasSegment(path, "gif");
+    }
+
+    function isTextResourcePath(path) {
+      const parts = path.split(/[\\/]+/).map((part) => part.toLowerCase());
+      return parts.some((part) => TEXT_DIRS.has(part));
+    }
+
+    function isSoundResourcePath(path) {
+      const parts = path.split(/[\\/]+/).map((part) => part.toLowerCase());
+      return parts.some((part) => SOUND_DIRS.has(part));
+    }
+
+    function isVideoResourcePath(path) {
+      const parts = path.split(/[\\/]+/).map((part) => part.toLowerCase());
+      return parts.some((part) => VIDEO_DIRS.has(part));
+    }
+
+    function mediaGroupName(path) {
+      if (hasSegment(path, "bgm")) {
+        return "BGM";
+      }
+      if (hasSegment(path, "snd")) {
+        return "Snd";
+      }
+      if (hasSegment(path, "mov")) {
+        return "Mov";
+      }
+      return "Other";
+    }
+
+    function startsAscii(bytes, text, offset = 0) {
+      if (offset + text.length > bytes.length) {
+        return false;
+      }
+      for (let index = 0; index < text.length; index += 1) {
+        if (bytes[offset + index] !== text.charCodeAt(index)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function baseName(path) {
+      return path.split(/[\\/]+/).pop() || path;
+    }
+
+    function extensionName(path) {
+      const name = baseName(path).toLowerCase();
+      const index = name.lastIndexOf(".");
+      return index >= 0 ? name.slice(index) : "";
+    }
+
+    function stem(name) {
+      return name.replace(/\.[^.]+$/, "");
+    }
+
+    function pad(value, length) {
+      return String(value).padStart(length, "0");
+    }
+
+    function padHex(value, length) {
+      return Number(value).toString(16).padStart(length, "0");
+    }
+
+    function dateStamp() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mi = String(now.getMinutes()).padStart(2, "0");
+      return `${yyyy}${mm}${dd}_${hh}${mi}`;
+    }
+
+    function pause() {
+      return new Promise((resolve) => setTimeout(resolve, 0));
+    }
+
+    function resetOutputCounts() {
+      countElements.bgrPng.textContent = "0";
+      countElements.obsPng.textContent = "0";
+      countElements.textCsv.textContent = "0";
+      countElements.soundOutput.textContent = "0";
+      countElements.videoOutput.textContent = "0";
+    }
+
+    function refreshOutputCounts(stats) {
+      countElements.bgrPng.textContent = stats.outputs.bgrPng.toLocaleString();
+      countElements.obsPng.textContent = stats.outputs.obsPng.toLocaleString();
+      countElements.textCsv.textContent = stats.outputs.textCsv.toLocaleString();
+      countElements.soundOutput.textContent = stats.outputs.sound.toLocaleString();
+      countElements.videoOutput.textContent = stats.outputs.video.toLocaleString();
+    }
+
+    function updateProgress(stats, total) {
+      progress.max = Math.max(total, 1);
+      progress.value = stats.done;
+      refreshOutputCounts(stats);
+      setStatus(`${stats.done.toLocaleString()} / ${total.toLocaleString()} 처리 중, 배경 PNG ${stats.outputs.bgrPng.toLocaleString()}개, 스프라이트 PNG ${stats.outputs.obsPng.toLocaleString()}개`);
+    }
+
+    function setStatus(message, isError = false) {
+      statusText.textContent = message;
+      statusText.className = isError ? "warn" : "";
+    }
+
+    function log(message) {
+      logElement.textContent += `${message}\n`;
+      logElement.scrollTop = logElement.scrollHeight;
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+
+    class ZipWriter {
+      constructor() {
+        this.entries = [];
+      }
+
+      addDirectory(path) {
+        const normalized = path.endsWith("/") ? path : `${path}/`;
+        this.addFile(normalized, new Uint8Array(), true);
+      }
+
+      addFile(path, data, isDirectory = false) {
+        const normalized = path.replaceAll("\\", "/");
+        const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+        this.entries.push({
+          path: normalized,
+          nameBytes: textEncoder.encode(normalized),
+          data: bytes,
+          crc: crc32(bytes),
+          isDirectory,
+        });
+      }
+
+      toBlob() {
+        const parts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of this.entries) {
+          const localHeader = new Uint8Array(30 + entry.nameBytes.length);
+          const local = new DataView(localHeader.buffer);
+          local.setUint32(0, 0x04034b50, true);
+          local.setUint16(4, 20, true);
+          local.setUint16(6, 0x0800, true);
+          local.setUint16(8, 0, true);
+          local.setUint16(10, 0, true);
+          local.setUint16(12, 0, true);
+          local.setUint32(14, entry.crc, true);
+          local.setUint32(18, entry.data.length, true);
+          local.setUint32(22, entry.data.length, true);
+          local.setUint16(26, entry.nameBytes.length, true);
+          localHeader.set(entry.nameBytes, 30);
+          parts.push(localHeader, entry.data);
+
+          const centralHeader = new Uint8Array(46 + entry.nameBytes.length);
+          const central = new DataView(centralHeader.buffer);
+          central.setUint32(0, 0x02014b50, true);
+          central.setUint16(4, 20, true);
+          central.setUint16(6, 20, true);
+          central.setUint16(8, 0x0800, true);
+          central.setUint16(10, 0, true);
+          central.setUint16(12, 0, true);
+          central.setUint16(14, 0, true);
+          central.setUint32(16, entry.crc, true);
+          central.setUint32(20, entry.data.length, true);
+          central.setUint32(24, entry.data.length, true);
+          central.setUint16(28, entry.nameBytes.length, true);
+          central.setUint32(38, entry.isDirectory ? 0x10 : 0, true);
+          central.setUint32(42, offset, true);
+          centralHeader.set(entry.nameBytes, 46);
+          centralParts.push(centralHeader);
+
+          offset += localHeader.length + entry.data.length;
+          if (offset > 0xffffffff) {
+            throw new Error("ZIP64 is not supported by this single-file extractor");
+          }
+        }
+
+        const centralOffset = offset;
+        let centralSize = 0;
+        for (const part of centralParts) {
+          centralSize += part.length;
+        }
+        const end = new Uint8Array(22);
+        const endView = new DataView(end.buffer);
+        endView.setUint32(0, 0x06054b50, true);
+        endView.setUint16(8, this.entries.length, true);
+        endView.setUint16(10, this.entries.length, true);
+        endView.setUint32(12, centralSize, true);
+        endView.setUint32(16, centralOffset, true);
+
+        return new Blob([...parts, ...centralParts, end], { type: "application/zip" });
+      }
+    }
+
+    const crcTable = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i += 1) {
+        let value = i;
+        for (let bit = 0; bit < 8; bit += 1) {
+          value = (value & 1) ? (0xedb88320 ^ (value >>> 1)) : (value >>> 1);
+        }
+        table[i] = value >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(data) {
+      let crc = 0xffffffff;
+      for (const byte of data) {
+        crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+  </script>
+</body>
+</html>
