@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>G3P2 Resource Extractor v1.0.0</title>
+  <title>G3P2 Resource Extractor v1.0.1</title>
   <style>
     :root {
       color-scheme: light;
@@ -261,7 +261,7 @@
   <main>
     <header>
       <div>
-        <h1>창세기전3 파트2 리소스 추출기 v1.0.0</h1>
+        <h1>창세기전3 파트2 리소스 추출기 v1.0.1</h1>
         <p>게임 폴더를 선택하세요.</p>
       </div>
       <button id="runButton" type="button" disabled>추출 ZIP 만들기</button>
@@ -306,6 +306,7 @@
     <section class="stats">
       <div class="stat"><strong id="bgrPngCount">0</strong><span>배경 PNG 파일</span></div>
       <div class="stat"><strong id="obsPngCount">0</strong><span>스프라이트 PNG 파일</span></div>
+      <div class="stat"><strong id="faceIconCount">0</strong><span>얼굴 아이콘 PNG 파일</span></div>
       <div class="stat"><strong id="textCsvCount">0</strong><span>텍스트 CSV 파일</span></div>
       <div class="stat"><strong id="soundOutputCount">0</strong><span>사운드 파일</span></div>
       <div class="stat"><strong id="videoOutputCount">0</strong><span>동영상 파일</span></div>
@@ -333,6 +334,7 @@
       video: document.getElementById("videoCount"),
       bgrPng: document.getElementById("bgrPngCount"),
       obsPng: document.getElementById("obsPngCount"),
+      faceIcon: document.getElementById("faceIconCount"),
       textCsv: document.getElementById("textCsvCount"),
       soundOutput: document.getElementById("soundOutputCount"),
       videoOutput: document.getElementById("videoOutputCount"),
@@ -358,6 +360,90 @@
     const SOUND_DIRS = new Set(["bgm", "snd"]);
     const VIDEO_EXTENSIONS = new Set([".mov"]);
     const VIDEO_DIRS = new Set(["mov"]);
+    const FACE_ICON_CODES = [
+      195, 229, 314, 317, 318, 319, 342, 345, 356, 357, 358, 359, 360, 361, 362, 363, 364, 369, 377, 387,
+      407, 408, 433, 445, 446, 448, 454, 493, 573, 574, 655, 656, 657, 658, 659, 660, 668, 669, 671, 672,
+      673, 674, 675, 676, 677, 679, 683, 684, 685, 686, 687, 688, 751, 756, 759, 762, 766, 769, 770, 781,
+      782, 783, 786, 789, 801, 886, 974, 1047, 1048, 1049, 1052, 1078, 1079, 1080, 1081, 1082, 1083, 1084,
+      1085, 1086, 1087, 1088, 1089, 1090, 1091, 1092, 1093, 1094, 1095, 1099, 1100, 1101, 1108, 1109, 1110,
+      1206, 1286, 1287, 1288, 1412, 1450,
+    ];
+    const CHARACTER_VOICE_NAMES = new Map([
+      [0, "없음"],
+      [1, "죠안"],
+      [2, "제이슨"],
+      [3, "블랙 스피어스"],
+      [4, "해적"],
+      [5, "진(슈)"],
+      [6, "아만딘"],
+      [7, "칼리오페"],
+      [11, "나야트레이"],
+      [12, "나탈리"],
+      [13, "네리사"],
+      [14, "데미안"],
+      [15, "디에네"],
+      [16, "레드헤드"],
+      [17, "루시엔"],
+      [18, "루크랜서드"],
+      [19, "리엔"],
+      [20, "리차드"],
+      [21, "마리아"],
+      [22, "베라모드"],
+      [23, "살라딘"],
+      [24, "샤크바리"],
+      [25, "아셀라스"],
+      [26, "엠블라"],
+      [27, "유진"],
+      [28, "카를로스"],
+      [30, "란"],
+      [32, "크리스티앙"],
+      [33, "하이델룬"],
+      [34, "아슈레이"],
+      [35, "베라모드 (마에라드)"],
+      [36, "현혹령"],
+      [37, "쥰코"],
+      [38, "아수라수호신"],
+    ]);
+    const WEAPON_ATTACK_TYPE_NAMES = new Map([
+      [1, "근거리공격"],
+      [6, "원거리공격"],
+      [1479, "부스터"],
+    ]);
+    const WEAPON_TYPE_NAMES = new Map([
+      [0, "크리슬로우(살라딘,디에네)"],
+      [1, "Booster (베라모드,엠블라)"],
+      [8, "MING-MING`S RIBBON (네리사)"],
+      [9, "요요"],
+      [10, "카메라 렌즈"],
+      [11, "크로"],
+      [12, "Pistol (크리스티앙)"],
+      [13, "S&M 357 (리차드)"],
+      [14, "Sword (란, 죠안등)"],
+      [15, "Broad Sword (샤크바리, 유진)"],
+      [16, "Asura (살라딘, 폭주베라모드)"],
+      [17, "술병"],
+      [13583, "건 슬라이서/핸드건"],
+    ]);
+    const WEAPON_PIC_TYPE_NAMES = new Map([
+      [0, "없음"],
+      [40, "MING-MING`S RIBBON"],
+      [41, "WING man"],
+      [42, "Nika AF - 1"],
+      [43, "Claw"],
+      [44, "Pistol"],
+      [45, "S&M 357"],
+      [47, "The Crusaders"],
+      [48, "Pure Snow"],
+      [49, "Buster Slicer"],
+      [50, "Core Stick"],
+      [51, "The Crusaders"],
+      [52, "Crosslie Custom"],
+      [53, "Booster"],
+      [54, "Asura"],
+      [55, "Cook SlicerIII"],
+      [56, "Sword"],
+      [57, "Broad Sword"],
+    ]);
     const TXR_GROUP_LABELS = {
       0x1080: "mercenary_guild_names",
       0x1124: "arena_or_creature_class_names",
@@ -532,7 +618,8 @@
         video: options.video ? mergeResources(archived.video, state.groups.video) : [],
         obsLookup: mergeResources(archived.obs, state.groups.obs),
       };
-      const totalWork = selected.bgr.length + selected.obs.length + selected.sound.length + selected.video.length;
+      const faceIconTargets = options.obs ? collectFaceIconTargets(selected.obsLookup) : [];
+      const totalWork = selected.bgr.length + selected.obs.length + faceIconTargets.length + selected.sound.length + selected.video.length;
       if (totalWork === 0 && selected.text.length === 0 && selected.txr.length === 0 && selected.chr.length === 0) {
         throw new Error("선택된 변환 대상이 없습니다.");
       }
@@ -541,7 +628,7 @@
       countElements.text.textContent = (selected.text.length + selected.txr.length).toLocaleString();
       countElements.sound.textContent = selected.sound.length.toLocaleString();
       countElements.video.textContent = selected.video.length.toLocaleString();
-      log(`대상 확정: 배경 ${selected.bgr.length.toLocaleString()}개, 스프라이트 ${selected.obs.length.toLocaleString()}개, 사운드 ${selected.sound.length.toLocaleString()}개, 동영상 ${selected.video.length.toLocaleString()}개, Text ${selected.text.length.toLocaleString()}개, TXR ${selected.txr.length.toLocaleString()}개, Chr ${selected.chr.length.toLocaleString()}개`);
+      log(`대상 확정: 배경 ${selected.bgr.length.toLocaleString()}개, 스프라이트 ${selected.obs.length.toLocaleString()}개, 얼굴 아이콘 ${faceIconTargets.length.toLocaleString()}개, 사운드 ${selected.sound.length.toLocaleString()}개, 동영상 ${selected.video.length.toLocaleString()}개, Text ${selected.text.length.toLocaleString()}개, TXR ${selected.txr.length.toLocaleString()}개, Chr ${selected.chr.length.toLocaleString()}개`);
       log("OBS RLE pitch: 0x280");
 
       const zip = new ZipWriter();
@@ -555,6 +642,7 @@
         outputs: {
           bgrPng: 0,
           obsPng: 0,
+          faceIcon: 0,
           textCsv: 0,
           sound: 0,
           video: 0,
@@ -598,6 +686,13 @@
         }
       }
 
+      let faceIconSummary = { files: 0, failures: 0 };
+      if (faceIconTargets.length) {
+        setStatus("얼굴 아이콘 추출 중...");
+        faceIconSummary = await processFaceIconTargets(faceIconTargets, zip, stats, totalWork);
+        log(`얼굴 아이콘 추출: files=${faceIconSummary.files.toLocaleString()}, failures=${faceIconSummary.failures.toLocaleString()}`);
+      }
+
       let soundSummary = { files: 0, bytes: 0 };
       if (selected.sound.length) {
         setStatus("사운드 원본 추출 중...");
@@ -620,7 +715,7 @@
       setStatus("ZIP 생성 중...");
       const blob = zip.toBlob();
       downloadBlob(blob, `g3p2_resources_${dateStamp()}.zip`);
-      setStatus(`완료: PNG ${stats.png.toLocaleString()}개, 사운드 ${soundSummary.files.toLocaleString()}개, 동영상 ${videoSummary.files.toLocaleString()}개, 텍스트/매핑 ${textSummary.totalRows.toLocaleString()}행을 ZIP으로 만들었습니다.`);
+      setStatus(`완료: PNG ${stats.png.toLocaleString()}개, 얼굴 아이콘 ${faceIconSummary.files.toLocaleString()}개, 사운드 ${soundSummary.files.toLocaleString()}개, 동영상 ${videoSummary.files.toLocaleString()}개, 텍스트/매핑 ${textSummary.totalRows.toLocaleString()}행을 ZIP으로 만들었습니다.`);
       state.running = false;
       runButton.disabled = false;
       fileInput.disabled = false;
@@ -925,6 +1020,374 @@
         }
       }
       return { outputCount };
+    }
+
+    function collectFaceIconTargets(obsResources) {
+      const obsByName = buildObsResourceByBaseName(obsResources);
+      const targets = [];
+      for (const faceCode of FACE_ICON_CODES) {
+        const obsFile = `${pad(faceCode, 4)}.obs`;
+        const obsResource = obsByName.get(obsFile.toLowerCase());
+        if (!obsResource) {
+          continue;
+        }
+        targets.push({
+          faceCode,
+          obsFile,
+          obsResource,
+        });
+      }
+      return targets;
+    }
+
+    async function processFaceIconTargets(targets, zip, stats, totalWork) {
+      let files = 0;
+      let failures = 0;
+      for (const target of targets) {
+        try {
+          const bytes = await resourceBytes(target.obsResource);
+          const pngBytes = await decodeFaceIconPng(bytes, target.obsResource.path);
+          zip.addFile(`face-icons/${pad(target.faceCode, 4)}.png`, pngBytes);
+          stats.png += 1;
+          stats.outputs.faceIcon += 1;
+          files += 1;
+        } catch (error) {
+          failures += 1;
+          log(`얼굴 아이콘 실패: ${target.obsFile} / ${error.message}`);
+        }
+        stats.done += 1;
+        updateProgress(stats, totalWork);
+        if (stats.done % 10 === 0) {
+          await pause();
+        }
+      }
+      return { files, failures };
+    }
+
+    async function decodeFaceIconPng(bytes, source) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const structure = parseObsFaceStructure(view);
+      const rowRecord = parseRowRecord(view, bytes, structure.rowRecordOffsets[0].offset);
+      let rowPairs = rowRecord.subentryIds.map((subentryId, index) => [subentryId, rowRecord.slotIds[index]]);
+      if (!rowPairs.length) {
+        rowPairs = [[0, 0]];
+      }
+
+      const listedSubentries = new Map(structure.subentryOffsets.map((item) => [item.id, item]));
+      const buildLayers = (pairs) => {
+        const layers = [];
+        for (const [subentryId, slotId] of pairs) {
+          const listed = listedSubentries.get(subentryId);
+          if (!listed) {
+            throw new Error(`row references missing subentry ${subentryId}`);
+          }
+          const subentry = parseFaceIconSubentry(view, bytes, listed.offset, subentryId);
+          const slot = subentry.slots.find((item) => item.id === slotId);
+          if (!slot) {
+            throw new Error(`slot ${slotId} was not found in subentry ${subentryId}`);
+          }
+          const decoded = decodeObsSlot(view, bytes, slot.offset, subentry.transparentIndex);
+          const image = indexedToRgba(decoded.indexedPixels, decoded.width, decoded.height, subentry.palette, subentry.transparentIndex);
+          layers.push({ subentry, slot, decoded, image });
+        }
+        return layers;
+      };
+
+      let layers = buildLayers(rowPairs);
+      const basePairs = [[0, 0]];
+      if (largestLayerArea(layers) <= 1 && !samePairs(rowPairs, basePairs) && listedSubentries.has(0)) {
+        try {
+          const baseLayers = buildLayers(basePairs);
+          if (largestLayerArea(baseLayers) > largestLayerArea(layers)) {
+            layers = baseLayers;
+          }
+        } catch {
+          // Keep the row0 layers if the base fallback is not renderable.
+        }
+      }
+      if (!layers.length) {
+        throw new Error("row did not produce any renderable layers");
+      }
+
+      let rgba;
+      let width;
+      let height;
+      if (layers.length === 1) {
+        rgba = layers[0].image;
+        width = layers[0].decoded.width;
+        height = layers[0].decoded.height;
+      } else {
+        const minX = Math.min(...layers.map((layer) => layer.decoded.x));
+        const minY = Math.min(...layers.map((layer) => layer.decoded.y));
+        const maxX = Math.max(...layers.map((layer) => layer.decoded.x + layer.decoded.width));
+        const maxY = Math.max(...layers.map((layer) => layer.decoded.y + layer.decoded.height));
+        width = maxX - minX;
+        height = maxY - minY;
+        rgba = new Uint8ClampedArray(width * height * 4);
+        for (const layer of layers) {
+          alphaComposite(rgba, width, height, layer.image, layer.decoded.width, layer.decoded.height, layer.decoded.x - minX, layer.decoded.y - minY);
+        }
+      }
+
+      cleanWhiteArtifactsInPlace(rgba, width, height, {
+        threshold: 220,
+        cleanEdges: true,
+        cleanSpeckles: true,
+        maxSpeckleSize: 6,
+        maxEdgeSpeckleSize: 24,
+      });
+      return rgbaToPngBytes(width, height, rgba);
+    }
+
+    function parseObsFaceStructure(view) {
+      if (view.byteLength < 22) {
+        throw new Error("OBS face header is too short");
+      }
+      const subentryCount = u16(view, 2);
+      const subentryOffsets = [{ id: 0, offset: u32(view, 8) }];
+      let cursor = 0x0c;
+      for (let index = 0; index < Math.max(subentryCount - 1, 0); index += 1) {
+        if (cursor + 6 > view.byteLength) {
+          break;
+        }
+        subentryOffsets.push({ id: u16(view, cursor), offset: u32(view, cursor + 2) });
+        cursor += 6;
+      }
+      if (cursor + 10 > view.byteLength) {
+        throw new Error("OBS face row table is truncated");
+      }
+      const rowRecordCountMinusOne = u16(view, cursor + 2);
+      const rowBaseOffset = u32(view, cursor + 6);
+      const rowRecordOffsets = [{ id: 0, offset: rowBaseOffset }];
+      cursor += 10;
+      for (let index = 0; index < Math.max(rowRecordCountMinusOne, 0); index += 1) {
+        if (cursor + 6 > view.byteLength) {
+          break;
+        }
+        rowRecordOffsets.push({ id: u16(view, cursor), offset: u32(view, cursor + 2) });
+        cursor += 6;
+      }
+      return { subentryOffsets, rowRecordOffsets };
+    }
+
+    function parseRowRecord(view, bytes, offset) {
+      if (offset + 10 > bytes.length) {
+        throw new Error(`row record is out of bounds at 0x${offset.toString(16)}`);
+      }
+      const pairCount = u16(view, offset + 8);
+      let cursor = offset + 10;
+      if (cursor + (pairCount * 4) > bytes.length) {
+        throw new Error("row record pair table is truncated");
+      }
+      const subentryIds = [];
+      const slotIds = [];
+      for (let index = 0; index < pairCount; index += 1) {
+        subentryIds.push(u16(view, cursor + (index * 2)));
+      }
+      cursor += pairCount * 2;
+      for (let index = 0; index < pairCount; index += 1) {
+        slotIds.push(u16(view, cursor + (index * 2)));
+      }
+      return { subentryIds, slotIds };
+    }
+
+    function parseFaceIconSubentry(view, bytes, listedOffset, expectedId) {
+      for (let headerSkip = -8; headerSkip <= 96; headerSkip += 1) {
+        const header = listedOffset + headerSkip;
+        if (header < 0 || header + 7 + 768 > view.byteLength) {
+          continue;
+        }
+        const id = u16(view, header);
+        const slotCount = u16(view, header + 2);
+        const slotCountMinusOne = u16(view, header + 4);
+        if (id !== expectedId || slotCount < 1 || slotCount > 256 || slotCountMinusOne + 1 !== slotCount) {
+          continue;
+        }
+        const transparentIndex = bytes[header + 6];
+        const paletteStart = header + 7;
+        const paletteEnd = paletteStart + 768;
+        const palette = bytes.slice(paletteStart, paletteEnd);
+        const slots = [];
+        let cursor = paletteEnd;
+        let valid = true;
+        for (let index = 0; index < slotCount; index += 1) {
+          if (cursor + 6 > view.byteLength) {
+            valid = false;
+            break;
+          }
+          const slotId = u16(view, cursor);
+          const slotOffset = u32(view, cursor + 2);
+          if (slotOffset + 14 > view.byteLength) {
+            valid = false;
+            break;
+          }
+          const payloadSize = u32(view, slotOffset + 2);
+          const width = u16(view, slotOffset + 6);
+          const height = u16(view, slotOffset + 8);
+          if (width <= 0 || height <= 0 || width > 2048 || height > 2048 || payloadSize > view.byteLength - slotOffset - 14) {
+            valid = false;
+            break;
+          }
+          slots.push({ id: slotId, offset: slotOffset });
+          cursor += 6;
+        }
+        if (valid) {
+          return { id, offset: header, transparentIndex, palette, slots };
+        }
+      }
+      throw new Error(`subentry ${expectedId} was not found near offset ${listedOffset}`);
+    }
+
+    function largestLayerArea(layers) {
+      return layers.reduce((max, layer) => Math.max(max, layer.decoded.width * layer.decoded.height), 0);
+    }
+
+    function samePairs(left, right) {
+      return left.length === right.length && left.every((pair, index) => pair[0] === right[index][0] && pair[1] === right[index][1]);
+    }
+
+    function alphaComposite(dest, destWidth, destHeight, src, srcWidth, srcHeight, offsetX, offsetY) {
+      for (let y = 0; y < srcHeight; y += 1) {
+        const dy = y + offsetY;
+        if (dy < 0 || dy >= destHeight) {
+          continue;
+        }
+        for (let x = 0; x < srcWidth; x += 1) {
+          const dx = x + offsetX;
+          if (dx < 0 || dx >= destWidth) {
+            continue;
+          }
+          const srcOffset = ((y * srcWidth) + x) * 4;
+          const alpha = src[srcOffset + 3] / 255;
+          if (alpha <= 0) {
+            continue;
+          }
+          const destOffset = ((dy * destWidth) + dx) * 4;
+          const destAlpha = dest[destOffset + 3] / 255;
+          const outAlpha = alpha + (destAlpha * (1 - alpha));
+          if (outAlpha <= 0) {
+            continue;
+          }
+          dest[destOffset] = Math.round(((src[srcOffset] * alpha) + (dest[destOffset] * destAlpha * (1 - alpha))) / outAlpha);
+          dest[destOffset + 1] = Math.round(((src[srcOffset + 1] * alpha) + (dest[destOffset + 1] * destAlpha * (1 - alpha))) / outAlpha);
+          dest[destOffset + 2] = Math.round(((src[srcOffset + 2] * alpha) + (dest[destOffset + 2] * destAlpha * (1 - alpha))) / outAlpha);
+          dest[destOffset + 3] = Math.round(outAlpha * 255);
+        }
+      }
+    }
+
+    function cleanWhiteArtifactsInPlace(rgba, width, height, options) {
+      const { threshold, cleanEdges, cleanSpeckles, maxSpeckleSize, maxEdgeSpeckleSize } = options;
+      const white = new Set();
+      const transparent = new Set();
+      for (let index = 0; index < width * height; index += 1) {
+        const offset = index * 4;
+        const key = `${index % width},${Math.floor(index / width)}`;
+        if (rgba[offset + 3] === 0) {
+          transparent.add(key);
+        } else if (rgba[offset] >= threshold && rgba[offset + 1] >= threshold && rgba[offset + 2] >= threshold) {
+          white.add(key);
+        }
+      }
+
+      const visited = new Set();
+      for (const startKey of white) {
+        if (visited.has(startKey)) {
+          continue;
+        }
+        const queue = [startKey];
+        const component = [];
+        visited.add(startKey);
+        while (queue.length) {
+          const key = queue.shift();
+          component.push(key);
+          const [x, y] = key.split(",").map(Number);
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+            const nextKey = `${nx},${ny}`;
+            if (white.has(nextKey) && !visited.has(nextKey)) {
+              visited.add(nextKey);
+              queue.push(nextKey);
+            }
+          }
+        }
+
+        const touchesEdge = component.some((key) => {
+          const [x, y] = key.split(",").map(Number);
+          return x === 0 || x === width - 1 || y === 0 || y === height - 1;
+        });
+        const backgroundAdjacent = touchesEdge || component.some((key) => {
+          const [x, y] = key.split(",").map(Number);
+          for (let ny = Math.max(0, y - 1); ny <= Math.min(height - 1, y + 1); ny += 1) {
+            for (let nx = Math.max(0, x - 1); nx <= Math.min(width - 1, x + 1); nx += 1) {
+              if (transparent.has(`${nx},${ny}`)) {
+                return true;
+              }
+            }
+          }
+          return false;
+        });
+
+        if (cleanEdges && touchesEdge && component.length > maxEdgeSpeckleSize) {
+          for (const key of component) {
+            const [x, y] = key.split(",").map(Number);
+            const offset = ((y * width) + x) * 4;
+            rgba[offset] = 0;
+            rgba[offset + 1] = 0;
+            rgba[offset + 2] = 0;
+            rgba[offset + 3] = 0;
+          }
+          continue;
+        }
+
+        if (!((cleanEdges && touchesEdge && component.length <= maxEdgeSpeckleSize) || (cleanSpeckles && backgroundAdjacent && component.length <= maxSpeckleSize))) {
+          continue;
+        }
+
+        const replacement = replacementColorForComponent(rgba, width, height, component, threshold);
+        if (!replacement) {
+          continue;
+        }
+        for (const key of component) {
+          const [x, y] = key.split(",").map(Number);
+          const offset = ((y * width) + x) * 4;
+          rgba[offset] = replacement[0];
+          rgba[offset + 1] = replacement[1];
+          rgba[offset + 2] = replacement[2];
+          rgba[offset + 3] = replacement[3];
+        }
+      }
+    }
+
+    function replacementColorForComponent(rgba, width, height, component, threshold) {
+      const componentSet = new Set(component);
+      const counts = new Map();
+      for (const key of component) {
+        const [x, y] = key.split(",").map(Number);
+        for (let ny = Math.max(0, y - 1); ny <= Math.min(height - 1, y + 1); ny += 1) {
+          for (let nx = Math.max(0, x - 1); nx <= Math.min(width - 1, x + 1); nx += 1) {
+            if (componentSet.has(`${nx},${ny}`)) {
+              continue;
+            }
+            const offset = ((ny * width) + nx) * 4;
+            const alpha = rgba[offset + 3];
+            const nearWhite = rgba[offset] >= threshold - 8 && rgba[offset + 1] >= threshold - 8 && rgba[offset + 2] >= threshold - 8;
+            if (!alpha || nearWhite) {
+              continue;
+            }
+            const colorKey = `${rgba[offset]},${rgba[offset + 1]},${rgba[offset + 2]},${alpha}`;
+            counts.set(colorKey, (counts.get(colorKey) || 0) + 1);
+          }
+        }
+      }
+      let bestKey = "";
+      let bestCount = 0;
+      for (const [key, count] of counts.entries()) {
+        if (count > bestCount) {
+          bestKey = key;
+          bestCount = count;
+        }
+      }
+      return bestKey ? bestKey.split(",").map(Number) : null;
     }
 
     function parseObsStructure(view) {
@@ -1582,6 +2045,7 @@
       let genericRows = [];
       let tlcRows = [];
       let chrRows = [];
+      let chrObsLinkRows = [];
       if (options.text) {
         const textResult = await extractTextResources(selected.text);
         textRows = textResult.allRows;
@@ -1602,7 +2066,8 @@
 
       if (options.chrMap) {
         const txrMaps = buildTxrLookup(txrRows);
-        const obsNames = new Set(selected.obsLookup.map((resource) => baseName(resource.path).toLowerCase()));
+        const obsByName = buildObsResourceByBaseName(selected.obsLookup);
+        const obsNames = new Set(obsByName.keys());
         chrRows = await buildChrResourceMap(selected.chr, txrMaps, obsNames);
         addCsvFile(
           zip,
@@ -1615,6 +2080,8 @@
             "name",
             "alt_name_code",
             "alt_name",
+            "voice_code",
+            "voice_name",
             "corps_code",
             "corps_name",
             "sprite_code",
@@ -1627,14 +2094,51 @@
             "face_obs_file",
             "job_code",
             "job_name",
+            "weapon_attack_type",
+            "weapon_attack_type_name",
+            "weapon_type",
+            "weapon_type_name",
+            "weapon_pic_type",
+            "weapon_pic_type_name",
+            ...Array.from({ length: 8 }, (_, index) => [
+              `ability_${index + 1}_code`,
+              `ability_${index + 1}_name`,
+              `ability_${index + 1}_level`,
+            ]).flat(),
             "chr_index_obs_exists",
             "chr_index_obs_file",
           ],
           { stats, outputKey: "textCsv" },
         );
+        chrObsLinkRows = await buildChrObsLinkMap(chrRows, obsByName);
+        addCsvFile(
+          zip,
+          "Chr/chr_obs_link_map.csv",
+          chrObsLinkRows,
+          [
+            "chr_file",
+            "chr_code",
+            "name_code",
+            "name",
+            "sprite_code",
+            "sprite_obs_file",
+            "sprite_row_id",
+            "row_record_offset",
+            "link_index",
+            "link_word0",
+            "link_word1",
+            "link_type_code",
+            "linked_obs_code",
+            "linked_obs_file",
+            "linked_slot",
+            "linked_obs_exists",
+          ],
+          { stats, outputKey: "textCsv" },
+        );
+        log(`CHR 매핑: ${chrRows.length.toLocaleString()}개, OBS 외부 참조 ${chrObsLinkRows.length.toLocaleString()}개`);
       }
 
-      const totalRows = textRows.length + txrRows.length + chrRows.length;
+      const totalRows = textRows.length + txrRows.length + chrRows.length + chrObsLinkRows.length;
       return { totalRows, txrRows: txrRows.length, chrRows: chrRows.length };
     }
 
@@ -1889,6 +2393,14 @@
       };
     }
 
+    function buildObsResourceByBaseName(obsResources) {
+      const byName = new Map();
+      for (const resource of obsResources) {
+        byName.set(baseName(resource.path).toLowerCase(), resource);
+      }
+      return byName;
+    }
+
     async function buildChrResourceMap(chrResources, txrMaps, obsNames) {
       const rows = [];
       const sorted = Array.from(chrResources).sort((left, right) => baseName(left.path).localeCompare(baseName(right.path), undefined, { numeric: true }));
@@ -1901,10 +2413,25 @@
         const chrCode = parseInt(stem(baseName(resource.path)), 10);
         const nameCode = u16(view, 2);
         const altNameCode = u16(view, 4);
-        const corpsCode = u16(view, 6);
+        const voiceCode = u16(view, 6);
+        const corpsCode = voiceCode;
         const spriteCode = u16(view, 8);
         const faceCode = u16(view, 10);
         const jobCode = u16(view, 12);
+        const weaponAttackType = readChrU16(view, 0x13);
+        const weaponType = readChrByte(bytes, 0x27);
+        const weaponPicType = readChrByte(bytes, 0x28);
+        const abilityFields = {};
+        for (let abilityIndex = 0; abilityIndex < 8; abilityIndex += 1) {
+          const offset = 0x38 + (abilityIndex * 4);
+          const abilityCode = readChrU16(view, offset);
+          const abilityLevel = readChrU16(view, offset + 2);
+          const hasAbility = abilityCode !== "" && abilityLevel !== "" && (abilityCode !== 0 || abilityLevel !== 0);
+          const slot = abilityIndex + 1;
+          abilityFields[`ability_${slot}_code`] = hasAbility ? abilityCode : "";
+          abilityFields[`ability_${slot}_name`] = hasAbility ? lookupAbilityName(txrMaps, abilityCode) : "";
+          abilityFields[`ability_${slot}_level`] = hasAbility ? abilityLevel : "";
+        }
         const spriteObsFile = `${pad(spriteCode, 4)}.obs`;
         const faceObsFile = `${pad(faceCode, 4)}.obs`;
         const chrIndexObsFile = `${pad(chrCode, 4)}.obs`;
@@ -1915,6 +2442,8 @@
           name: lookupCharacterName(txrMaps, nameCode),
           alt_name_code: altNameCode,
           alt_name: lookupCharacterName(txrMaps, altNameCode),
+          voice_code: voiceCode,
+          voice_name: CHARACTER_VOICE_NAMES.get(voiceCode) || "",
           corps_code: corpsCode,
           corps_name: txrMaps.lookup(corpsCode, [0x1080, 0x37e4]),
           sprite_code: spriteCode,
@@ -1927,6 +2456,13 @@
           face_obs_file: obsNames.has(faceObsFile.toLowerCase()) ? faceObsFile : "",
           job_code: jobCode,
           job_name: txrMaps.lookup(jobCode, [0x1124, 0x3744, 0x37e4]),
+          weapon_attack_type: weaponAttackType,
+          weapon_attack_type_name: WEAPON_ATTACK_TYPE_NAMES.get(weaponAttackType) || "",
+          weapon_type: weaponType,
+          weapon_type_name: WEAPON_TYPE_NAMES.get(weaponType) || "",
+          weapon_pic_type: weaponPicType,
+          weapon_pic_type_name: WEAPON_PIC_TYPE_NAMES.get(weaponPicType) || "",
+          ...abilityFields,
           chr_index_obs_exists: obsNames.has(chrIndexObsFile.toLowerCase()),
           chr_index_obs_file: obsNames.has(chrIndexObsFile.toLowerCase()) ? chrIndexObsFile : "",
         });
@@ -1934,8 +2470,145 @@
       return rows;
     }
 
+    async function buildChrObsLinkMap(chrRows, obsByName) {
+      const rows = [];
+      const parsedByObs = new Map();
+      for (const chrRow of chrRows) {
+        if (chrRow.sprite_code === "" || chrRow.sprite_code === null || chrRow.sprite_code === undefined) {
+          continue;
+        }
+        const spriteObsFile = chrRow.sprite_obs_file || `${pad(chrRow.sprite_code, 4)}.obs`;
+        const spriteResource = obsByName.get(spriteObsFile.toLowerCase());
+        if (!spriteResource) {
+          continue;
+        }
+        if (!parsedByObs.has(spriteObsFile.toLowerCase())) {
+          try {
+            parsedByObs.set(spriteObsFile.toLowerCase(), parseObsExternalLinks(await resourceBytes(spriteResource)));
+          } catch {
+            parsedByObs.set(spriteObsFile.toLowerCase(), []);
+          }
+        }
+        for (const link of parsedByObs.get(spriteObsFile.toLowerCase())) {
+          const linkedObsFile = `${pad(link.linkedObsCode, 4)}.obs`;
+          rows.push({
+            chr_file: chrRow.chr_file,
+            chr_code: chrRow.chr_code,
+            name_code: chrRow.name_code,
+            name: chrRow.name,
+            sprite_code: chrRow.sprite_code,
+            sprite_obs_file: spriteObsFile,
+            sprite_row_id: link.rowId,
+            row_record_offset: formatOffset(link.rowRecordOffset),
+            link_index: link.linkIndex,
+            link_word0: link.words[0],
+            link_word1: link.words[1],
+            link_type_code: link.words[2],
+            linked_obs_code: link.linkedObsCode,
+            linked_obs_file: linkedObsFile,
+            linked_slot: link.linkedSlot,
+            linked_obs_exists: obsByName.has(linkedObsFile.toLowerCase()),
+          });
+        }
+      }
+      return rows;
+    }
+
+    function parseObsExternalLinks(bytes) {
+      if (bytes.length < 16) {
+        return [];
+      }
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const subentryCount = safeU16(view, 2);
+      if (subentryCount === null) {
+        return [];
+      }
+      let cursor = 0x0c + (Math.max(subentryCount - 1, 0) * 6);
+      if (cursor + 10 > bytes.length) {
+        return [];
+      }
+      const rowRecordCount = safeU16(view, cursor);
+      const rowRecordCountMinusOne = safeU16(view, cursor + 2);
+      const rowBaseOffset = safeU32(view, cursor + 6);
+      if (rowRecordCount === null || rowRecordCountMinusOne === null || rowBaseOffset === null) {
+        return [];
+      }
+
+      const rowRecords = [{ id: 0, offset: rowBaseOffset }];
+      cursor += 10;
+      for (let index = 0; index < rowRecordCountMinusOne; index += 1) {
+        if (cursor + 6 > bytes.length) {
+          break;
+        }
+        const id = safeU16(view, cursor);
+        const offset = safeU32(view, cursor + 2);
+        if (id !== null && offset !== null) {
+          rowRecords.push({ id, offset });
+        }
+        cursor += 6;
+      }
+
+      const links = [];
+      for (const rowRecord of rowRecords.slice(0, Math.max(rowRecordCount, 0))) {
+        if (rowRecord.offset + 10 > bytes.length) {
+          continue;
+        }
+        const listACount = safeU16(view, rowRecord.offset + 2);
+        const listBCount = safeU16(view, rowRecord.offset + 4);
+        const pairCount = safeU16(view, rowRecord.offset + 8);
+        if (listACount === null || listBCount === null || pairCount === null) {
+          continue;
+        }
+        let linkCursor = rowRecord.offset + 10 + (pairCount * 4) + (listACount * 0x1a);
+        for (let linkIndex = 0; linkIndex < listBCount; linkIndex += 1) {
+          if (linkCursor + 0x1a > bytes.length) {
+            break;
+          }
+          const words = [
+            safeU16(view, linkCursor),
+            safeU16(view, linkCursor + 2),
+            safeU16(view, linkCursor + 4),
+            safeU16(view, linkCursor + 6),
+            safeU16(view, linkCursor + 8),
+          ];
+          if (words.every((value) => value !== null) && words[0] === 2) {
+            links.push({
+              rowId: rowRecord.id,
+              rowRecordOffset: rowRecord.offset,
+              linkIndex,
+              words,
+              linkedObsCode: words[3],
+              linkedSlot: words[4],
+            });
+          }
+          linkCursor += 0x1a;
+        }
+      }
+      return links;
+    }
+
+    function readChrU16(view, offset) {
+      return offset + 2 <= view.byteLength ? u16(view, offset) : "";
+    }
+
+    function readChrByte(bytes, offset) {
+      return offset < bytes.length ? bytes[offset] : "";
+    }
+
     function lookupCharacterName(txrMaps, code) {
       return txrMaps.lookup(code, [0x750c, 0x31bc, 0x3290, 0x5c14, 0xfdcc]);
+    }
+
+    function lookupAbilityName(txrMaps, code) {
+      return txrMaps.lookup(code, [0x5f20]);
+    }
+
+    function safeU16(view, offset) {
+      return offset + 2 <= view.byteLength ? view.getUint16(offset, true) : null;
+    }
+
+    function safeU32(view, offset) {
+      return offset + 4 <= view.byteLength ? view.getUint32(offset, true) : null;
     }
 
     function decodeCp949(bytes) {
@@ -2225,6 +2898,7 @@
     function resetOutputCounts() {
       countElements.bgrPng.textContent = "0";
       countElements.obsPng.textContent = "0";
+      countElements.faceIcon.textContent = "0";
       countElements.textCsv.textContent = "0";
       countElements.soundOutput.textContent = "0";
       countElements.videoOutput.textContent = "0";
@@ -2233,6 +2907,7 @@
     function refreshOutputCounts(stats) {
       countElements.bgrPng.textContent = stats.outputs.bgrPng.toLocaleString();
       countElements.obsPng.textContent = stats.outputs.obsPng.toLocaleString();
+      countElements.faceIcon.textContent = stats.outputs.faceIcon.toLocaleString();
       countElements.textCsv.textContent = stats.outputs.textCsv.toLocaleString();
       countElements.soundOutput.textContent = stats.outputs.sound.toLocaleString();
       countElements.videoOutput.textContent = stats.outputs.video.toLocaleString();
@@ -2242,7 +2917,7 @@
       progress.max = Math.max(total, 1);
       progress.value = stats.done;
       refreshOutputCounts(stats);
-      setStatus(`${stats.done.toLocaleString()} / ${total.toLocaleString()} 처리 중, 배경 PNG ${stats.outputs.bgrPng.toLocaleString()}개, 스프라이트 PNG ${stats.outputs.obsPng.toLocaleString()}개`);
+      setStatus(`${stats.done.toLocaleString()} / ${total.toLocaleString()} 처리 중, 배경 PNG ${stats.outputs.bgrPng.toLocaleString()}개, 스프라이트 PNG ${stats.outputs.obsPng.toLocaleString()}개, 얼굴 아이콘 ${stats.outputs.faceIcon.toLocaleString()}개`);
     }
 
     function setStatus(message, isError = false) {
